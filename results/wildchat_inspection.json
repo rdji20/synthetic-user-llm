@@ -1,0 +1,84 @@
+{
+  "streamed_conversations": 2000,
+  "top_languages": [
+    [
+      "English",
+      1090
+    ],
+    [
+      "Chinese",
+      428
+    ],
+    [
+      "Russian",
+      155
+    ],
+    [
+      "French",
+      45
+    ],
+    [
+      "Spanish",
+      33
+    ],
+    [
+      "Korean",
+      28
+    ]
+  ],
+  "english_conversations": 1090,
+  "english_pct": 54.5,
+  "english_message_count_distribution": {
+    "2": 550,
+    "4": 186,
+    "6": 107,
+    "8": 72,
+    "10": 49,
+    "12": 25,
+    "14": 21,
+    "16": 19,
+    "18": 14,
+    "20": 7,
+    "22": 8,
+    "24": 6
+  },
+  "english_with_empty_message": 11,
+  "english_non_alternating": 0,
+  "eligible_conversations(>=3 msgs)": 529,
+  "eligible_pct_of_english": 48.5,
+  "distinct_hashed_ips_in_eligible": 284,
+  "prediction_targets(user turns after an assistant turn)": 1854,
+  "target_token_length_quantiles": {
+    "p50": 18,
+    "p75": 50,
+    "p90": 164,
+    "p95": 445,
+    "p99": 1569
+  },
+  "targets_over_256_tokens_pct": 7.7,
+  "targets_kept": 1711,
+  "short_target_examples": {
+    "conv19_turn8": {
+      "assistant_before": "In order for Alice to receive the same two bits (a, b) she originally sent, two conditions must be met:\n\n1. The channel correctly sends both bits from Alice to Bob (with probability 0.8 for each bit).",
+      "user_target": "Answer True or False to the following claim.\n\nLet A and B be events. If P[A | B] = 1, then whenever event A happens, event B must also happen"
+    },
+    "conv19_turn10": {
+      "assistant_before": "False.\n\nIf P[A | B] = 1, it means that whenever event B happens, event A must also happen. It does not imply that whenever event A happens, event B must also happen.",
+      "user_target": "calculate the payment, interest,etc for a mortgage that is 500000 at 5 percent interest, 300 monthly payments"
+    },
+    "conv19_turn12": {
+      "assistant_before": "To calculate the monthly mortgage payment, we can use the following formula:\n\nM = P * (r * (1+r)^n) / ((1+r)^n - 1)\n\nwhere M is the monthly mortgage payment, P is the loan principal (amount borrowed),",
+      "user_target": "calculate the payment, interest,etc for a mortgage that is 500000 at 5 percent interest, 300 monthly payments, 2 compounding frequency"
+    },
+    "conv24_turn2": {
+      "assistant_before": "The time it takes for an object to orbit the sun depends on its distance from the sun and its orbital speed. For Earth, it takes approximately 365.25 days (1 year) to orbit the sun. Other planets in o",
+      "user_target": "how long does it take to run in a circle"
+    },
+    "conv24_turn4": {
+      "assistant_before": "The time it takes to run in a circle depends on several factors, including the size of the circle (circumference), the runner's speed, and the runner's physical fitness level. \n\nTo estimate the time, ",
+      "user_target": "hello how are you"
+    }
+  },
+  "tokenizer": "meta-llama/Llama-3.2-1B-Instruct",
+  "note": "Streaming order follows the dataset files (roughly chronological), not a random sample."
+}
