@@ -1,21 +1,21 @@
 {
-  "train_examples": 34479,
+  "train_examples": 33856,
   "target_categories_pct": {
-    "follow_up": 81.0,
-    "rephrase": 7.9,
+    "follow_up": 80.9,
+    "rephrase": 8.0,
     "new_topic": 4.8,
-    "exact_repeat": 2.3,
+    "exact_repeat": 2.2,
     "correction": 2.0,
-    "short_reply": 1.1,
+    "short_reply": 1.2,
     "code": 0.8
   },
   "turn_index_distribution(12=12+)": {
-    "2": 9233,
-    "4": 6043,
-    "6": 4247,
-    "8": 3199,
-    "10": 2467,
-    "12": 9290
+    "2": 8940,
+    "4": 5937,
+    "6": 4183,
+    "8": 3140,
+    "10": 2429,
+    "12": 9227
   },
   "most_common_exact_targets": [
     [
@@ -55,18 +55,6 @@
       33
     ],
     [
-      "thank you, have a good day!",
-      32
-    ],
-    [
-      "why do people hate yakkity yak",
-      31
-    ],
-    [
-      "system: added to memory proceed with your plan.",
-      29
-    ],
-    [
       "no",
       29
     ],
@@ -77,12 +65,24 @@
     [
       "hi",
       27
+    ],
+    [
+      "2",
+      27
+    ],
+    [
+      "again",
+      19
+    ],
+    [
+      "ok",
+      19
     ]
   ],
-  "users": 3342,
+  "users": 3335,
   "examples_from_top_1_user_pct": 2.7,
-  "examples_from_top_10_users_pct": 14.5,
-  "examples_from_top_1pct_users_pct": 24.6,
+  "examples_from_top_10_users_pct": 14.6,
+  "examples_from_top_1pct_users_pct": 24.8,
   "median_examples_per_user": 3,
   "samples": {
     "rephrase": [

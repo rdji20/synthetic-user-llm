@@ -44,7 +44,7 @@ can use it (adaptation, calibration).
 - **Chat format:** we render the Llama 3 format ourselves (`src/chat_format.py`) with no system header, for every model. Llama 3.1/3.2 templates inject "Cutting Knowledge Date / Today Date: <today>", which would make data depend on the build date and differ between the 1B and 8B.
 - **Token placement:** inside the assistant turn, before `<|eot_id|>`, so Llama's normal stop token still ends generation. The runtime strips the span before display.
 - **Loss:** only on the span from `<user_synthetic>` through `</user_synthetic>`. Including the opening tag is what teaches spontaneous emission.
-- **Data filters:** English, ≥3 messages (U1, A1, U2) for the MVP, deduplicated, drop examples whose target user message is longer than ~256 tokens (avoids pasted blocks without rewriting text).
+- **Data filters:** English, ≥3 messages (U1, A1, U2) for the MVP, deduplicated (conversations, and targets repeated across conversations except short replies), drop examples whose target user message is longer than ~256 tokens (avoids pasted blocks without rewriting text). Bot traffic and heavy users are kept; per-message language is flagged, not filtered. Details: [docs/data.md](docs/data.md).
 - **Splits:** 80/10/10 by user (`hashed_ip`), done before extracting examples.
 - **Inference safety:** user text is encoded with `split_special_tokens=True`, so only the model can produce the two tags.
 

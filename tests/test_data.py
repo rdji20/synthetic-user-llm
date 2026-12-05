@@ -114,3 +114,47 @@ def test_real_wildchat_examples_encode_like_string_format():
         if checked >= 300:
             break
     assert checked >= 300
+
+
+def _row(h, target, target_lang="English", answer_lang="English"):
+    return {"conversation_hash": h, "conversation": [
+        {"role": "user", "content": "tell me a joke", "language": "English"},
+        {"role": "assistant", "content": "Why did the chicken cross the road?", "language": answer_lang},
+        {"role": "user", "content": target, "language": target_lang},
+    ]}
+
+
+def test_repeated_target_across_conversations_kept_once():
+    seen, stats = {}, Counter()
+    spam = "why do people hate yakkity yak"
+    a = list(build_data.examples_from_conversation(_row("c1", spam), ENC, stats, seen))
+    b = list(build_data.examples_from_conversation(_row("c2", "Why do people  hate Yakkity Yak "), ENC, stats, seen))
+    assert len(a) == 1 and b == []
+    assert stats["example_repeated_target"] == 1
+
+
+def test_short_replies_are_never_deduplicated():
+    seen, stats = {}, Counter()
+    for h in ("c1", "c2", "c3"):
+        for t in ("continue", "thanks", "more please", "ok try again please"):
+            assert len(list(build_data.examples_from_conversation(_row(h, t), ENC, stats, seen))) == 1
+    assert stats["example_repeated_target"] == 0
+
+
+def test_repeat_inside_one_conversation_is_kept():
+    seen, stats = {}, Counter()
+    q = "write a long poem about the sea please"
+    row = _row("c1", q)
+    row["conversation"] += [{"role": "assistant", "content": "The sea...", "language": "English"},
+                            {"role": "user", "content": q, "language": "English"}]
+    assert len(list(build_data.examples_from_conversation(row, ENC, stats, seen))) == 2
+
+
+def test_language_switch_is_flagged_not_filtered():
+    stats = Counter()
+    [ex] = build_data.examples_from_conversation(_row("c1", "cuéntame otro chiste", "Spanish"), ENC, stats)
+    assert ex["target_language"] == "Spanish" and ex["answer_language"] == "English"
+    assert ex["language_switch"] is True
+    assert stats["language_switch"] == 1 and stats["target_language_Spanish"] == 1
+    # metadata never reaches the model input
+    assert ENC.encode(ex) == ENC.encode({"context": ex["context"], "target": ex["target"]})

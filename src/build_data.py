@@ -5,7 +5,12 @@ one example: context = everything before it, target = that real user message, un
 
 Filters (values in config.py): English; no empty messages; roles alternate starting with the user;
 at least MIN_MESSAGES messages; exact-duplicate conversations removed; target <= MAX_TARGET_TOKENS;
-whole sequence <= MAX_SEQ_TOKENS (oldest user+assistant pairs are dropped to fit).
+whole sequence <= MAX_SEQ_TOKENS (oldest user+assistant pairs are dropped to fit); a target already
+seen in another conversation is dropped (one copy kept), except short replies ("continue", "thanks").
+
+Not filtered, on purpose: bot/agent traffic and heavy users (kept by decision, 2026-12-05). Language
+inside a conversation is recorded, not filtered: each example carries the WildChat language label of
+the target and of the answer before it, and stats.json counts the switches.
 
 The split is decided per *user* (hashed_ip), before examples are extracted, so no user appears in
 two splits. Output is plain JSONL text; tokenization happens at training time (examples.Encoder).
@@ -48,6 +53,15 @@ def conversation_key(messages) -> str:
     return hashlib.sha1(norm.encode()).hexdigest()
 
 
+def normalize_target(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def is_short_reply(target: str, category: str) -> bool:
+    """Short replies ("continue", "thanks", "more please") are never deduplicated across conversations."""
+    return category == "short_reply" or len(target.split()) <= config.REPEAT_EXEMPT_MAX_WORDS
+
+
 def check_conversation(row) -> str | None:
     """Return the reason a conversation is excluded, or None if it qualifies."""
     if row.get("language") != config.LANGUAGE:
@@ -63,8 +77,16 @@ def check_conversation(row) -> str | None:
     return None
 
 
-def examples_from_conversation(row, enc: Encoder, stats: Counter):
-    conv = [{"role": m["role"], "content": m["content"]} for m in row["conversation"]]
+def examples_from_conversation(row, enc: Encoder, stats: Counter, seen_targets: dict | None = None):
+    """Yield examples from one conversation.
+
+    seen_targets maps a normalized target to the conversation it was first kept from. If given, a
+    target already kept from a *different* conversation is dropped. Repeats inside the same
+    conversation are kept (they are the exact_repeat category).
+    """
+    msgs = row["conversation"]
+    conv = [{"role": m["role"], "content": m["content"]} for m in msgs]
+    langs = [m.get("language") for m in msgs]
     costs = [enc.message_cost(m["role"], m["content"]) for m in conv]
     for i in range(2, len(conv), 2):
         target = conv[i]["content"]
@@ -81,12 +103,24 @@ def examples_from_conversation(row, enc: Encoder, stats: Counter):
         if total(start) > config.MAX_SEQ_TOKENS:
             stats["example_context_too_long"] += 1
             continue
+        context = conv[start:i]
+        category = categorize(context, target)
+        if seen_targets is not None and not is_short_reply(target, category):
+            key = normalize_target(target)
+            first = seen_targets.setdefault(key, row["conversation_hash"])
+            if first != row["conversation_hash"]:
+                stats["example_repeated_target"] += 1
+                continue
         if start:
             stats["example_context_truncated"] += 1
         stats["examples"] += 1
-        context = conv[start:i]
-        category = categorize(context, target)
         stats[f"category_{category}"] += 1
+        # language: analytics only, nothing is filtered on it
+        target_lang, answer_lang = langs[i], langs[i - 1]
+        switch = target_lang != answer_lang
+        stats[f"target_language_{target_lang}"] += 1
+        if switch:
+            stats["language_switch"] += 1
         yield {
             "id": f"{row['conversation_hash']}-{i}",
             "conversation_hash": row["conversation_hash"],
@@ -96,8 +130,11 @@ def examples_from_conversation(row, enc: Encoder, stats: Counter):
             "target": target,
             "target_tokens": n_target,
             "seq_tokens": total(start),
-            # evaluation metadata only: examples.Encoder never reads it
+            # metadata below is for evaluation/analytics only: examples.Encoder never reads it
             "category": category,
+            "target_language": target_lang,
+            "answer_language": answer_lang,
+            "language_switch": switch,
         }
 
 
@@ -118,6 +155,7 @@ def main():
     stats = Counter()
     users = {s: set() for s in SPLITS}
     seen = set()
+    seen_targets = {}
     writers = {s: open(out / f"{s}.jsonl", "w") for s in SPLITS}
     cols = ["conversation_hash", "conversation", "language", "hashed_ip"]
 
@@ -140,7 +178,7 @@ def main():
                             split = split_for_user(row["hashed_ip"])
                             users[split].add(row["hashed_ip"])
                             n = 0
-                            for ex in examples_from_conversation(row, enc, stats):
+                            for ex in examples_from_conversation(row, enc, stats, seen_targets):
                                 ex["split"] = split
                                 writers[split].write(json.dumps(ex, ensure_ascii=False) + "\n")
                                 n += 1
@@ -160,7 +198,8 @@ def main():
     summary = {
         "files": files,
         "config": {k: getattr(config, k) for k in
-                   ("LANGUAGE", "MIN_MESSAGES", "MAX_TARGET_TOKENS", "MAX_SEQ_TOKENS", "SPLIT_FRACTIONS", "SEED")},
+                   ("LANGUAGE", "MIN_MESSAGES", "MAX_TARGET_TOKENS", "MAX_SEQ_TOKENS",
+                    "REPEAT_EXEMPT_MAX_WORDS", "SPLIT_FRACTIONS", "SEED")},
         "counts": dict(sorted(stats.items())),
         "users_per_split": {s: len(u) for s, u in users.items()},
         "users_in_more_than_one_split": len(overlap),
