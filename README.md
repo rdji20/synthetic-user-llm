@@ -48,6 +48,25 @@ can use it (adaptation, calibration).
 - **Splits:** 80/10/10 by user (`hashed_ip`), done before extracting examples.
 - **Inference safety:** user text is encoded with `split_special_tokens=True`, so only the model can produce the two tags.
 
+## Data pipeline
+
+Full description, counts and known problems: [docs/data.md](docs/data.md).
+
+```bash
+hf download allenai/WildChat-1M --repo-type dataset --include "data/train-00000-of-00014.parquet" --local-dir data/raw/wildchat
+.venv/bin/python src/build_data.py --input "data/raw/wildchat/data/*.parquet" --out data/processed/dev
+```
+
+`src/build_data.py` writes `train/val/test.jsonl` (text, model-agnostic) and `stats.json`.
+`src/examples.py` turns an example into `input_ids` + `labels` (loss only from `<user_synthetic>`
+through `<|eot_id|>`); message content is encoded with `split_special_tokens=True` so pasted control
+strings stay plain text.
+
+Dev build from shard 0 of 14 (59,857 conversations, 2026-12-02): 13,205 conversations kept → 42,209
+examples (train 34,479 / val 3,768 / test 3,962), 4,450 users, 0 users in more than one split.
+Dropped: 50% not English, 27% single exchange, 3,131 targets > 256 tokens. 23% of examples had old
+turns removed to fit 2,048 tokens. Sequences: median 876 tokens; targets: median 14 tokens.
+
 ## Baselines (no training)
 
 | ID | Condition |

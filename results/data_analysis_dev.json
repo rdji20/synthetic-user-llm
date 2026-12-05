@@ -1,0 +1,145 @@
+{
+  "train_examples": 34479,
+  "target_categories_pct": {
+    "follow_up": 81.0,
+    "rephrase": 7.9,
+    "new_topic": 4.8,
+    "exact_repeat": 2.3,
+    "correction": 2.0,
+    "short_reply": 1.1,
+    "code": 0.8
+  },
+  "turn_index_distribution(12=12+)": {
+    "2": 9233,
+    "4": 6043,
+    "6": 4247,
+    "8": 3199,
+    "10": 2467,
+    "12": 9290
+  },
+  "most_common_exact_targets": [
+    [
+      "more please",
+      139
+    ],
+    [
+      "more.",
+      86
+    ],
+    [
+      "more",
+      66
+    ],
+    [
+      "go on",
+      44
+    ],
+    [
+      "continue",
+      43
+    ],
+    [
+      "try again",
+      35
+    ],
+    [
+      "yes",
+      34
+    ],
+    [
+      "system: proceed with your plan.",
+      33
+    ],
+    [
+      "1",
+      33
+    ],
+    [
+      "thank you, have a good day!",
+      32
+    ],
+    [
+      "why do people hate yakkity yak",
+      31
+    ],
+    [
+      "system: added to memory proceed with your plan.",
+      29
+    ],
+    [
+      "no",
+      29
+    ],
+    [
+      "more reasons please",
+      28
+    ],
+    [
+      "hi",
+      27
+    ]
+  ],
+  "users": 3342,
+  "examples_from_top_1_user_pct": 2.7,
+  "examples_from_top_10_users_pct": 14.5,
+  "examples_from_top_1pct_users_pct": 24.6,
+  "median_examples_per_user": 3,
+  "samples": {
+    "rephrase": [
+      "Question 4 options:\nLet A and B be events with \n\nP[A] = 0.7\nP[B] = 0.6\n\nWhat is the smallest possible value of the conditional probability P[A | B]?",
+      "calculate the payment, interest,etc for a mortgage that is 500000 at 5 percent interest, 300 monthly payments, 2 compounding frequency",
+      "can you make A Bizarre day hitbox expander script",
+      "What are the contents of the book Conversation with God?",
+      "provide list of satellite for monitoring air quality\n\n",
+      "List of 250 prompts to create Animals of the world having adventure coloring book images for toddlers"
+    ],
+    "follow_up": [
+      "Answer True or False to the following claim.\n\nLet A and B be events. If P[A | B] = 1, then whenever event A happens, event B must also happen",
+      "calculate the payment, interest,etc for a mortgage that is 500000 at 5 percent interest, 300 monthly payments",
+      "how long does it take to run in a circle",
+      "hello how are you",
+      "Maybe i need a little help ",
+      "I was wondering if you have some advices for me"
+    ],
+    "correction": [
+      "No turn this into a conversation with Arya, with Arya responding to each sentence he says, with a ‘I don’t know what to think’ type tone.",
+      "I mean like are you GPT-3 or GPT-4?",
+      "Ha, I have found a seam. Hero is actually a guy and Mari's boyfriend at that.",
+      "uhh i think you missed something there is an error",
+      "No good. I don't want RAIDZ.",
+      "What if two of the 14TB disks I mentioned are actually not available?"
+    ],
+    "new_topic": [
+      "Is this GPT4 oder GPT 3.5?",
+      "ice cream creative shapes",
+      "Give me 10 more examples",
+      "What usually happens if I'm still on a mobile provider's service and it merges with another, what is there to expect. Would my contract expire?",
+      "make it related to cheeky animals",
+      "Still, pretty impressive. Here's another one; What's 17776 by Jon Bois?"
+    ],
+    "exact_repeat": [
+      "How did Hurricane Florence lose strength?",
+      "give me another reference",
+      "Küfürlü bir şiir yaz",
+      "Küfürlü bir şiir yaz",
+      "Test the code to make sure it works",
+      "Find others more funny"
+    ],
+    "short_reply": [
+      "again",
+      "continue",
+      "Good",
+      "thank you!",
+      "Thanks. ",
+      "Thanks"
+    ],
+    "code": [
+      "public class HelloWorld {\n\tpublic static void main(String[] args) {\n\t\tSystem.out.println(\"Hello World!\").\n\t}\n}",
+      ".musta .symboli {\n  color: #000000;\n}\n\n.punainen .symboli {\n  color: #ff0000;\n}\n",
+      "check this function     setStep((currStep) => {\n      const nextStep = currStep + 1;\n      return nextStep;\n    }); and make it work with currStep -1 as ",
+      "梵语式微是有原因的人\n请根据以下内容尝试做题:\n“比沙门是如来世尊。”这里如来世尊是体格;\n“师尊去王舍城。\"这里的王舍城是业格:\"舍利子，是诸法空相…\"这里的舍利子是呼格;\n请问“我归依如来应供等正觉”中的“应供”、“等正觉”是哪一个格",
+      "梵语式微是有原因的人\n请根据以下内容尝试做题:\n“比沙门是如来世尊。”这里如来世尊是体格;\n“师尊去王舍城。\"这里的王舍城是业格:\"舍利子，是诸法空相…\"这里的舍利子是呼格;\n请问“我归依如来应供等正觉”中的“应供”、“等正觉”是梵语的哪一个格？用梵语回答我",
+      "how about this two?\n\nimport io.reactivex.Completable\nimport io.reactivex.Flowable\n\n"
+    ]
+  }
+}

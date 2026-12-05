@@ -21,6 +21,7 @@ DATASET = "allenai/WildChat-1M"
 # Data filters (MVP defaults; see README "Design defaults")
 MIN_MESSAGES = 3            # U1, A1, U2
 MAX_TARGET_TOKENS = 256     # drop examples whose next user message is longer (pasted blocks)
+MAX_SEQ_TOKENS = 2048       # whole training sequence; older turns are dropped (in user+assistant pairs) to fit
 LANGUAGE = "English"
 SPLIT_FRACTIONS = (0.8, 0.1, 0.1)  # train / val / test, split by hashed_ip
 SEED = 0
