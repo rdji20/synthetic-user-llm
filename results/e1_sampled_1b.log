@@ -1,0 +1,54 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 7988.32it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[E1] 0/826  6s
+[E1] 50/826  254s
+[E1] 100/826  427s
+[E1] 150/826  537s
+[E1] 200/826  638s
+[E1] 250/826  697s
+[E1] 300/826  767s
+[E1] 350/826  853s
+[E1] 400/826  903s
+[E1] 450/826  944s
+[E1] 500/826  993s
+[E1] 550/826  1039s
+[E1] 600/826  1070s
+[E1] 650/826  1105s
+[E1] 700/826  1141s
+[E1] 750/826  1189s
+[E1] 800/826  1230s
+{
+  "n": 826,
+  "E1": {
+    "p_opener_mean": 0.9910025772033193,
+    "p_opener_median": 0.9999934435319415,
+    "reply_nll_mean": 2.685831000370708,
+    "reply_nll_median": 2.5703778380993754,
+    "p_closer_mean": 0.5993524763607316,
+    "p_closer_median": 0.6843683280905186,
+    "rank_open_median": 1.0,
+    "gen_n": 140,
+    "gen_closed_pct": 84.28571428571429,
+    "gen_empty_pct": 0.7142857142857143,
+    "gen_opened_pct": 99.28571428571429,
+    "gen_stopped_after_close_pct": 84.28571428571429,
+    "gen_word_f1_mean": 0.26855523402844395,
+    "gen_same_category_pct": 18.571428571428573,
+    "gen_copies_prev_user_pct": 51.42857142857142,
+    "sampled_n": 700,
+    "sampled_per_example": 5,
+    "sampled_opened_pct": 99.42857142857143,
+    "sampled_stopped_after_close_pct": 86.42857142857143,
+    "sampled_word_f1_mean": 0.18703368583537022,
+    "sampled_copies_prev_user_pct": 13.428571428571429,
+    "sampled_best_of_n_word_f1_mean": 0.3356447077171638,
+    "sampled_distinct_per_example_mean": 4.814285714285714
+  },
+  "B4": {
+    "gen_n": 140,
+    "gen_empty_pct": 0,
+    "gen_word_f1_mean": 0.36265757585869746,
+    "gen_same_category_pct": 14.285714285714285,
+    "gen_copies_prev_user_pct": 100
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "data": "data/processed/dev",
+  "out": "checkpoints/1b-full",
+  "max_train": null,
+  "max_val": 500,
+  "epochs": 1.0,
+  "batch_size": 8,
+  "lr": 0.001,
+  "warmup": 0.05,
+  "eval_every": 200,
+  "grad_checkpointing": true,
+  "seed": 0,
+  "device": "cuda",
+  "train_examples": 33856,
+  "val_examples": 500,
+  "steps": 4232,
+  "trainable_params": 4096
+}

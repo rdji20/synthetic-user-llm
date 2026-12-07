@@ -5,7 +5,9 @@ What goes into training, how it is built, what it looks like, and its known prob
 ## Source
 
 - **Dataset:** [allenai/WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M), ODC-BY license. Real people chatting with GPT-3.5 / GPT-4, 14 parquet files (~3.4 GB).
-- **Dev build:** file `train-00000-of-00014.parquet` only (59,857 conversations), built 2026-12-02.
+- **Dev build:** file `train-00000-of-00014.parquet` only (59,857 conversations), first built 2026-12-02, rebuilt 2026-12-05 (the build every 1B result uses).
+- **Exact version used:** dataset revision `7d6490e462285cf85d91eabea0f9a954fbddcd1f`; the file's SHA-256 is
+  `abec2a13129db8c0e6a2d3a51ff12644873c748205a6fdf6551fbcb34430e51c`. The download command in the README pins this revision.
 
 ## How an example is made (Method 1)
 

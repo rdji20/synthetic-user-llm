@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synthetic-user-llm: how training works</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e1da;
+    --ctx: #ecebe6; --ctx-ink: #55544f;
+    --tag: #c2410c; --tag-bg: #fde7d9;
+    --pred: #1d4ed8; --pred-bg: #dde7fd;
+    --real: #047857; --real-bg: #d5f2e6;
+    --frozen: #9ca3af;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a19a; --line: #34332f;
+      --ctx: #2c2b28; --ctx-ink: #bdbbb3;
+      --tag: #fb923c; --tag-bg: #4a2412;
+      --pred: #93b4ff; --pred-bg: #1e2a4d;
+      --real: #5fd3a6; --real-bg: #133a2c;
+      --frozen: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 21px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 36px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+            padding: 26px 26px 22px; margin: 0 0 22px; }
+  .num { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--ink);
+         color: var(--bg); text-align: center; font: 600 14px/26px inherit; margin-right: 8px; }
+  .lead { color: var(--muted); margin: 2px 0 18px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+
+  /* chat mock */
+  .chat { display: grid; gap: 10px; max-width: 720px; }
+  .bubble { padding: 10px 14px; border-radius: 12px; max-width: 78%; }
+  .u { background: var(--ctx); justify-self: end; }
+  .a { border: 1px solid var(--line); }
+  .hidden-pred { margin-top: 8px; padding: 8px 10px; border: 1.5px dashed var(--pred); border-radius: 8px;
+                 background: var(--pred-bg); color: var(--pred); font-size: 14px; }
+  .hidden-pred b { font-weight: 600; }
+  .gap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-top: 16px; max-width: 720px; }
+  .gapbox { padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .gapbox.p { background: var(--pred-bg); color: var(--pred); }
+  .gapbox.r { background: var(--real-bg); color: var(--real); }
+  .arrow { color: var(--muted); font-size: 13px; text-align: center; }
+
+  /* token strip */
+  .strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 12px; }
+  .tok { padding: 4px 7px; border-radius: 6px; font: 13px/1.3 ui-monospace, Menlo, monospace;
+         background: var(--ctx); color: var(--ctx-ink); cursor: default; position: relative;
+         transition: transform .15s, box-shadow .15s; }
+  .tok.ctrl { opacity: .75; font-style: italic; }
+  .tok.tag { background: var(--tag-bg); color: var(--tag); font-weight: 600; }
+  .tok.tgt { background: var(--real-bg); color: var(--real); }
+  .tok.on { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ink); }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .info { min-height: 46px; font-size: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bg);
+          border: 1px solid var(--line); }
+
+  /* model diagram */
+  .model { display: grid; grid-template-columns: 1fr 260px; gap: 26px; align-items: start; }
+  @media (max-width: 760px) { .model { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 6px; }
+  .layer { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-size: 13px; color: var(--muted);
+           display: flex; justify-content: space-between; background: repeating-linear-gradient(135deg, transparent 0 8px, var(--ctx) 8px 9px); }
+  .layer.emb { background: var(--panel); color: var(--ink); }
+  .table { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font: 12px/1 ui-monospace, Menlo, monospace; }
+  .row { display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid var(--line); height: 20px; align-items: center; }
+  .row:first-child { border-top: 0; }
+  .row span:first-child { padding-left: 8px; color: var(--muted); }
+  .cells { display: flex; gap: 2px; padding: 0 6px; }
+  .cells i { flex: 1; height: 10px; border-radius: 2px; background: var(--frozen); opacity: .35; }
+  .row.hot { background: var(--tag-bg); }
+  .row.hot span:first-child { color: var(--tag); font-weight: 600; }
+  .row.hot .cells i { background: var(--tag); opacity: .9; transition: opacity .4s, transform .4s; }
+  .row.dots { height: 16px; text-align: center; color: var(--muted); display: block; line-height: 16px; }
+  .stat { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .stat small { font-size: 15px; font-weight: 400; color: var(--muted); display: block; letter-spacing: 0; }
+  .bar { height: 10px; border-radius: 5px; background: var(--ctx); margin: 10px 0 4px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--tag); }
+
+  /* stepper */
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .steps button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px;
+                  padding: 6px 14px; font: 14px inherit; cursor: pointer; }
+  .steps button.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  .stage p { margin: 0 0 8px; }
+  svg text { fill: var(--ink); font: 12px -apple-system, sans-serif; }
+  .ctrlrow { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .ctrlrow button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: 14px inherit; }
+
+  /* funnel */
+  .funnel { display: grid; gap: 8px; }
+  .fl { display: grid; grid-template-columns: 220px 1fr 90px; gap: 12px; align-items: center; font-size: 14px; }
+  .fl .b { height: 22px; border-radius: 5px; background: var(--ink); opacity: .85; }
+  .fl .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .split { display: flex; height: 26px; border-radius: 6px; overflow: hidden; margin-top: 14px; font-size: 12px; color: #fff; }
+  .split div { display: flex; align-items: center; justify-content: center; }
+
+  table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.t th, table.t td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+  table.t th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+  .pill.no { background: var(--tag-bg); color: var(--tag); }
+  .pill.tbd { background: var(--ctx); color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .cards { display: grid; gap: 14px; }
+  .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+  .cards.c4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 860px) { .cards.c4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) { .cards.c3 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 18px 20px;
+          text-align: center; font-size: 14px; }
+  .card .badge { width: 40px; height: 40px; border-radius: 50%; background: var(--ctx); color: var(--ctx-ink);
+                 display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-weight: 600; font-size: 14px; }
+  .card h4 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.5; }
+  .card p.res { margin-top: 10px; color: var(--ink); }
+  .card.wide { max-width: 560px; margin: 14px auto 0; }
+
+  /* live charts */
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+  .chart h3 { font-size: 15px; margin: 0 0 2px; }
+  .chart .cap { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .chart svg { width: 100%; height: auto; overflow: visible; }
+  .chart svg text { font: 11px -apple-system, sans-serif; fill: var(--muted); }
+  .chart svg .lbl { font-size: 12px; fill: var(--ink); font-weight: 600; }
+  .grid line { stroke: var(--line); }
+  .tip { position: fixed; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+         padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 5; }
+  .legend2 { min-height: 38px; align-items: flex-start; display: flex; gap: 16px; font-size: 13px; color: var(--ink); margin: 4px 0 6px; }
+  .legend2 i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 6px; }
+  .s1 { --c: #257de0; } .s2 { --c: #f47230; }
+  @media (prefers-color-scheme: dark) { .s1 { --c: #338ced; } .s2 { --c: #e76624; } }
+  details.tbl { margin-top: 12px; font-size: 14px; }
+  details.tbl summary { cursor: pointer; color: var(--muted); }
+  .status { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--real-bg); color: var(--real); margin-left: 8px; vertical-align: 3px; }
+
+  /* 3: building one example */
+  h3.sub3 { font-size: 17px; margin: 28px 0 8px; display: flex; align-items: center; }
+  .pnum { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--ctx); color: var(--ctx-ink);
+          align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-right: 8px; }
+  .conv { display: grid; gap: 6px; max-width: 620px; }
+  .cm { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); font-size: 14px; }
+  .cm .role { display: inline-block; width: 30px; color: var(--muted); font: 600 12px ui-monospace, Menlo, monospace; }
+  .cm.t1, .cm.t2 { background: var(--real-bg); color: var(--real); border-color: transparent; position: relative; }
+  .cm.t1::after { content: "target of example 1"; position: absolute; right: 10px; font-size: 12px; opacity: .8; }
+  .cm.t2::after { content: "target of example 2"; position: absolute; right: 10px; font-size: 12px; opacity: .8; }
+  .tgtchip { background: var(--real-bg); color: var(--real); padding: 1px 7px; border-radius: 5px; }
+  .pieces { display: grid; gap: 8px; }
+  .pieces > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 14px; }
+  .pieces .q { min-width: 120px; }
+  .pieces .arr { color: var(--muted); margin: 0 6px; }
+  .pieces .id { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); margin-left: 8px; }
+  .pieces .why { font-size: 13px; color: var(--muted); margin-left: 10px; font-style: italic; }
+  .callout { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; }
+  pre.code { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto;
+             font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre.code .cm2 { color: var(--muted); }
+  .enc { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .enc { grid-template-columns: 1fr; } }
+  .encside { position: sticky; top: 16px; }
+  table.tokt { border-collapse: collapse; width: 100%; font: 13px ui-monospace, Menlo, monospace; }
+  table.tokt th { text-align: left; color: var(--muted); font: 500 12px -apple-system, sans-serif; padding: 4px 8px; }
+  table.tokt td { padding: 2px 8px; border-top: 1px solid var(--line); }
+  table.tokt tr.g-tag td { background: var(--tag-bg); color: var(--tag); }
+  table.tokt tr.g-tgt td { background: var(--real-bg); color: var(--real); }
+  table.tokt tr.ctx td.lab { color: var(--muted); }
+  table.tokt tr.on td { box-shadow: inset 0 1px 0 var(--ink), inset 0 -1px 0 var(--ink); }
+  table.tokt tr.prev td { box-shadow: inset 0 1px 0 var(--muted), inset 0 -1px 0 var(--muted); }
+  table.tokt tbody tr { cursor: default; }
+  table.shift td { vertical-align: middle; }
+  .pos { display: inline-block; width: 26px; color: var(--muted); font: 12px ui-monospace, Menlo, monospace; }
+  .muted { color: var(--muted); }
+
+  /* 3: who does what */
+  #parts { width: 100%; height: auto; margin: 6px 0 16px; }
+  #parts text { font: 12px -apple-system, BlinkMacSystemFont, sans-serif; fill: var(--ink); }
+  #parts .lh { font-weight: 700; font-size: 12.5px; letter-spacing: .04em; }
+  #parts .ls, #parts .bs, #parts .al { fill: var(--muted); font-size: 11px; }
+  #parts .bt { font-weight: 600; font-size: 12.5px; }
+  #parts .code { font-family: ui-monospace, Menlo, monospace; font-weight: 400; fill: var(--muted); font-size: 11px; }
+  #parts .pb rect { fill: var(--panel); stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
+  #parts .fbox { fill: var(--ctx); stroke: var(--line); }
+  #parts .mbox { fill: var(--pred-bg); fill-opacity: .35; stroke: var(--pred); stroke-dasharray: 5 4; }
+  #parts .frz { fill: url(#hatch); stroke: var(--line); }
+  #parts .hbg { fill: var(--panel); } #parts .hl { stroke: var(--ctx); stroke-width: 3; }
+  #parts .tbox { fill: var(--tag-bg); stroke: var(--tag); stroke-width: 1.3; }
+  #parts .tt { fill: var(--tag); font-weight: 700; font-size: 12.5px; }
+  #parts .ts { fill: var(--tag); font-size: 11px; }
+  #parts .ar { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #parts .ar.tag { stroke: var(--tag); stroke-width: 2; }
+  #parts .ah { fill: var(--muted); } #parts .aht { fill: var(--tag); }
+  #parts .halo { fill: none; stroke: var(--panel); stroke-width: 7; }
+  #parts .tagt { fill: var(--tag); font-weight: 600; }
+  table.steps16 td:first-child { font-size: 16px; width: 40px; }
+  table.steps16 td:nth-child(3) { white-space: nowrap; }
+  .who { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 12px; }
+  .who.p { background: var(--ctx); color: var(--ink); }
+  .who.m { background: var(--pred-bg); color: var(--pred); }
+  .who.f { background: var(--real-bg); color: var(--real); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teaching Llama to guess the user's next message</h1>
+  <p class="sub">What the training does, step by step. Numbers are from the 1B dev model and the dev data build (WildChat shard 1 of 14), December 2026.</p>
+
+  <!-- 1 -->
+  <section>
+    <h2><span class="num">1</span>The idea</h2>
+    <p class="lead">After every answer, the model also writes a hidden guess of what the user will say next. The user never sees it. When the real reply arrives, the gap between guess and reply tells us how the model understood the conversation.</p>
+    <div class="chat">
+      <div class="bubble u">how long does it take to orbit the sun?</div>
+      <div class="bubble a">The time it takes for an object to orbit the sun depends on…
+        <div class="hidden-pred"><b>hidden:</b> &lt;user_synthetic&gt; how long does it take Mars to orbit the sun? &lt;/user_synthetic&gt;</div>
+      </div>
+      <div class="bubble u">how long does it take to run in a circle</div>
+    </div>
+    <div class="gap">
+      <div class="gapbox p"><b>Guess</b><br>another planet question</div>
+      <div class="arrow">gap<br>→ ←</div>
+      <div class="gapbox r"><b>Real reply</b><br>a different, playful question</div>
+    </div>
+    <p class="note">The guess is made up for illustration; the question, the start of the answer and the real reply are from WildChat.</p>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2><span class="num">2</span>One training example</h2>
+    <p class="lead">A real conversation, cut right after an answer. The real next user message is wrapped in the two tags and glued to the end of the answer. Hover any token.</p>
+    <div class="strip" id="strip"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--ctx)"></i>context: read only, no learning signal</span>
+      <span><i class="sw" style="background:var(--tag-bg);outline:1px solid var(--tag)"></i>the two new tags</span>
+      <span><i class="sw" style="background:var(--real-bg);outline:1px solid var(--real)"></i>the real next user message</span>
+    </div>
+    <div class="info" id="tokinfo" style="margin-top:12px">Hover a token.</div>
+    <p class="note">The model is graded only on the colored part (from the opening tag to <span class="mono">&lt;|eot_id|&gt;</span>). The answer itself comes from WildChat; the model is never taught to change its answers.</p>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2><span class="num">3</span>Who does what: the program, the model and the files</h2>
+    <p class="lead">Three separate things take part. <b>Our program</b> (<span class="mono">src/train.py</span>, plain Python) is in charge: it reads the files, builds the numbers, decides every step and does the grading. <b>The model</b> (Llama) only ever does one thing when asked: take token ids, return predictions. The <b>files</b> are read at the start and written during and at the end. ①–⑯ are the steps, listed under the diagram.</p>
+
+    <svg id="parts" viewBox="0 0 940 612" role="img" aria-label="Diagram: files, the training program and the model, with the steps between them">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+        <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aht"/></marker>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" class="hbg"/><line x1="0" y1="0" x2="0" y2="8" class="hl"/></pattern>
+      </defs>
+
+      <!-- lane headers -->
+      <text class="lh" x="100" y="22" text-anchor="middle">FILES (disk)</text>
+      <text class="ls" x="100" y="38" text-anchor="middle">read at start, written later</text>
+      <text class="lh" x="415" y="22" text-anchor="middle">OUR PROGRAM · src/train.py</text>
+      <text class="ls" x="415" y="38" text-anchor="middle">Python: decides every step, holds the labels</text>
+      <text class="lh" x="810" y="22" text-anchor="middle">THE MODEL · Llama 3.2 1B</text>
+      <text class="ls" x="810" y="38" text-anchor="middle">1.24 billion numbers in GPU memory</text>
+
+      <!-- files -->
+      <rect class="fbox" x="10" y="96" width="180" height="82" rx="9"/>
+      <text class="bt" x="22" y="117">train.jsonl</text>
+      <text class="bs" x="22" y="134">33,856 lines of text</text>
+      <text class="bs" x="22" y="150">cut into context + target</text>
+      <text class="bs" x="22" y="166">(⑤ done earlier by build_data.py)</text>
+      <rect class="fbox" x="10" y="192" width="180" height="44" rx="9"/>
+      <text class="bt" x="22" y="212">val.jsonl</text>
+      <text class="bs" x="22" y="228">500 used for checks</text>
+      <rect class="fbox" x="10" y="474" width="180" height="50" rx="9"/>
+      <text class="bt" x="22" y="495">log.jsonl, config.json</text>
+      <text class="bs" x="22" y="512">numbers every 20 / 200 steps</text>
+      <rect class="tbox" x="10" y="540" width="180" height="56" rx="9"/>
+      <text class="tt" x="22" y="562">rows.pt = the result</text>
+      <text class="ts" x="22" y="580">2 rows × 2,048 numbers, 18 KB</text>
+
+      <!-- program boxes -->
+      <g class="pb">
+        <rect x="250" y="60" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="79">①②③ load()   <tspan class="code">src/model.py</tspan></text>
+        <text class="bs" x="264" y="96">load Llama · tag rows = average word · freeze rest</text>
+
+        <rect x="250" y="114" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="133">④ read_jsonl()</text>
+        <text class="bs" x="264" y="150">lines of text → 33,856 Python dicts</text>
+
+        <rect x="250" y="168" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="187">⑥⑦ encode()   <tspan class="code">src/examples.py</tspan></text>
+        <text class="bs" x="264" y="204">text → input_ids + labels (−100 on the context)</text>
+
+        <rect x="250" y="222" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="241">⑧ collate()  then  ⑨ send to the model</text>
+        <text class="bs" x="264" y="258">grid of 8 · padding gets −100 · labels stay here</text>
+
+        <rect x="250" y="276" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="295">⑩⑪ forward_loss(): the grading</text>
+        <text class="bs" x="264" y="312">model's predictions vs labels, −100 skipped → loss</text>
+
+        <rect x="250" y="330" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="349">⑫ loss.backward()</text>
+        <text class="bs" x="264" y="366">a direction for each of the 4,096 trainable numbers</text>
+
+        <rect x="250" y="384" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="403">⑬ opt.step()   <tspan class="code">AdamW</tspan></text>
+        <text class="bs" x="264" y="420">writes new values into the 2 tag rows</text>
+
+        <rect x="250" y="438" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="457">⑭ opt.zero_grad()   ⑮ next batch</text>
+        <text class="bs" x="264" y="474">back to ⑧, 4,232 times in total</text>
+
+        <rect x="250" y="492" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="511">every 200 steps: evaluate()</text>
+        <text class="bs" x="264" y="528">⑧–⑪ on 500 val examples, no ⑫ ⑬ (no learning)</text>
+
+        <rect x="250" y="546" width="330" height="44" rx="9"/>
+        <text class="bt" x="264" y="565">⑯ save trained_rows()</text>
+        <text class="bs" x="264" y="582">the 2 rows → rows.pt (best one kept)</text>
+      </g>
+
+      <!-- loop arrow ⑭ -> ⑧ -->
+      <path class="ar" d="M250,460 H234 V244 H246" marker-end="url(#ah)"/>
+      <text class="al" x="226" y="352" text-anchor="middle" transform="rotate(-90 226 352)">repeat</text>
+
+      <!-- files <-> program -->
+      <path class="ar" d="M190,137 H246" marker-end="url(#ah)"/>
+      <path class="ar" d="M190,214 H214 V146 H246" marker-end="url(#ah)"/>
+      <path class="ar" d="M250,514 H214 V499 H194" marker-end="url(#ah)"/>
+      <path class="ar tag" d="M250,568 H194" marker-end="url(#aht)"/>
+
+      <!-- model container -->
+      <rect class="mbox" x="690" y="56" width="240" height="540" rx="12"/>
+      <rect class="frz" x="705" y="86" width="210" height="62" rx="8"/>
+      <text class="bt" x="717" y="108">Dictionary (embeddings)</text>
+      <text class="bs" x="717" y="125">128,256 rows × 2,048</text>
+      <text class="bs" x="717" y="141">🔒 frozen (requires_grad = False)</text>
+      <rect class="tbox" x="705" y="160" width="210" height="62" rx="8"/>
+      <text class="tt" x="717" y="181">2 tag rows, separate block</text>
+      <text class="ts" x="717" y="198">ids 128100, 128101 · 4,096 numbers</text>
+      <text class="ts" x="717" y="214">trainable (PEFT)</text>
+      <path class="ar" d="M810,222 V240" marker-end="url(#ah)"/>
+      <rect class="frz" x="705" y="244" width="210" height="96" rx="8"/>
+      <text class="bt" x="717" y="267">16 transformer layers</text>
+      <text class="bs" x="717" y="284">🔒 frozen</text>
+      <text class="bs" x="717" y="301">every position looks only at</text>
+      <text class="bs" x="717" y="317">earlier positions (causal mask)</text>
+      <path class="ar" d="M810,340 V358" marker-end="url(#ah)"/>
+      <rect class="frz" x="705" y="362" width="210" height="62" rx="8"/>
+      <text class="bt" x="717" y="384">Output scores</text>
+      <text class="bs" x="717" y="401">128,256 per position, scored</text>
+      <text class="bs" x="717" y="417">with the same dictionary 🔒</text>
+      <text class="bs" x="717" y="462">The model never sees the labels,</text>
+      <text class="bs" x="717" y="478">never computes the loss and</text>
+      <text class="bs" x="717" y="494">never changes itself. Only the</text>
+      <text class="bs" x="717" y="510">program writes new values into</text>
+      <text class="bs" x="717" y="526">the 2 tag rows (⑬).</text>
+
+      <!-- program <-> model -->
+      <path class="ar" d="M580,82 H686" marker-end="url(#ah)"/>
+      <text class="al" x="586" y="76">setup, once</text>
+      <path class="ar" d="M580,244 H645 V117 H701" marker-end="url(#ah)"/>
+      <text class="al" x="586" y="238">input_ids</text>
+      <path class="ar" d="M705,410 H630 V298 H584" marker-end="url(#ah)"/>
+      <text class="al" x="586" y="292">predictions</text>
+      <path class="halo" d="M580,406 H665 V191 H701"/>
+      <path class="ar tag" d="M580,406 H665 V191 H701" marker-end="url(#aht)"/>
+      <text class="al tagt" x="678" y="300" text-anchor="middle" transform="rotate(-90 678 300)">new values</text>
+    </svg>
+
+    <table class="t steps16">
+      <tr><th>Step</th><th>What happens</th><th>Who</th><th>Code</th></tr>
+      <tr><td>①</td><td>Llama is loaded</td><td><span class="who p">program</span> → <span class="who m">model</span></td><td class="mono">model.py · load</td></tr>
+      <tr><td>②</td><td>tag rows set to the average word</td><td><span class="who p">program</span> → <span class="who m">model</span></td><td class="mono">init_new_token_rows</td></tr>
+      <tr><td>③</td><td>everything frozen except the 2 tag rows</td><td><span class="who p">program</span> → <span class="who m">model</span></td><td class="mono">make_token_trainable</td></tr>
+      <tr><td>④</td><td>train.jsonl read into memory</td><td><span class="who f">files</span> → <span class="who p">program</span></td><td class="mono">read_jsonl</td></tr>
+      <tr><td>⑤</td><td>conversations cut after each answer (done days before training)</td><td><span class="who f">files</span></td><td class="mono">build_data.py</td></tr>
+      <tr><td>⑥</td><td>text → token ids</td><td><span class="who p">program</span></td><td class="mono">encode</td></tr>
+      <tr><td>⑦</td><td>labels written: −100 on the context, real ids on the tagged part</td><td><span class="who p">program</span></td><td class="mono">encode</td></tr>
+      <tr><td>⑧</td><td>8 examples stacked, padding added (label −100, mask 0)</td><td><span class="who p">program</span></td><td class="mono">collate</td></tr>
+      <tr><td>⑨</td><td>input_ids go in, predictions come out (labels are <b>not</b> sent)</td><td><span class="who p">program</span> ⇄ <span class="who m">model</span></td><td class="mono">model(input_ids=…)</td></tr>
+      <tr><td>⑩</td><td>each prediction compared with its label, −100 skipped</td><td><span class="who p">program</span></td><td class="mono">forward_loss</td></tr>
+      <tr><td>⑪</td><td>average → one loss number</td><td><span class="who p">program</span></td><td class="mono">forward_loss</td></tr>
+      <tr><td>⑫</td><td>direction for each trainable number</td><td><span class="who p">program</span> (PyTorch)</td><td class="mono">loss.backward()</td></tr>
+      <tr><td>⑬</td><td>the 2 tag rows get new values: <b>the only change to the model</b></td><td><span class="who p">program</span> → <span class="who m">model</span></td><td class="mono">opt.step()</td></tr>
+      <tr><td>⑭</td><td>directions cleared</td><td><span class="who p">program</span></td><td class="mono">opt.zero_grad()</td></tr>
+      <tr><td>⑮</td><td>next batch: back to ⑧ (4,232 batches)</td><td><span class="who p">program</span></td><td class="mono">for b in make_batches(…)</td></tr>
+      <tr><td>⑯</td><td>the 2 rows saved</td><td><span class="who p">program</span> → <span class="who f">files</span></td><td class="mono">torch.save(trained_rows(…))</td></tr>
+    </table>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2><span class="num">4</span>Building one example, in detail</h2>
+    <p class="lead">The model only works with numbers. So the first job of the code is to turn a conversation into two lists of the same length: <b>what the model reads</b> (<span class="mono">input_ids</span>) and <b>the answer key</b> (<span class="mono">labels</span>), which says what was actually right at each position. It happens in four parts.</p>
+
+    <h3 class="sub3"><span class="pnum">a</span>One conversation becomes several examples</h3>
+    <p>The code cuts the conversation after <b>every assistant answer</b>. The user message that comes next is the target: what the user really typed. That is what "right" means here: what the human actually did, not a guess made by us or by another model.</p>
+    <div class="conv">
+      <div class="cm"><span class="role">U1</span>hello</div>
+      <div class="cm"><span class="role">A1</span>Hello! How may I assist you today?</div>
+      <div class="cm t1"><span class="role">U2</span>prediction of russia ukraine war</div>
+      <div class="cm"><span class="role">A2</span>I can't predict the future, but…</div>
+      <div class="cm t2"><span class="role">U3</span>ok what are the main scenarios</div>
+    </div>
+    <table class="t" style="margin-top:12px">
+      <tr><th>Example</th><th>What the model sees (context)</th><th>What is right (target)</th></tr>
+      <tr><td>1</td><td>U1, A1</td><td><span class="tgtchip">prediction of russia ukraine war</span></td></tr>
+      <tr><td>2</td><td>U1, A1, U2, A2</td><td><span class="tgtchip">ok what are the main scenarios</span></td></tr>
+    </table>
+    <p class="note">U1, A1 and U2 are real (from the training set); A2 and U3 are made up to show the second cut. If a context is longer than 2,048 tokens, the oldest user + answer pair is dropped until it fits. Dev build: 33,856 training examples; the median context has 6 messages, the longest 66. Code: <span class="mono">src/build_data.py</span>, <span class="mono">for i in range(2, len(conv), 2)</span>.</p>
+
+    <h3 class="sub3"><span class="pnum">b</span>Text becomes numbers (the dictionary)</h3>
+    <p>Llama has a dictionary of <b>128,256 entries</b>. The tokenizer cuts text into pieces that are in the dictionary and replaces each piece by its row number. Common words are one piece; rare words are split.</p>
+    <div class="pieces">
+      <div><span class="mono q">"hello"</span><span class="arr">→</span><span class="tok">hello</span><span class="id">15339</span></div>
+      <div><span class="mono q">" How"</span><span class="arr">→</span><span class="tok">␣How</span><span class="id">2650</span><span class="why">the space belongs to the word</span></div>
+      <div><span class="mono q">" russia"</span><span class="arr">→</span><span class="tok">␣r</span><span class="tok">ussia</span><span class="id">436, 29578</span><span class="why">rare word: 2 pieces</span></div>
+      <div><span class="mono q">"unbelievably"</span><span class="arr">→</span><span class="tok">un</span><span class="tok">belie</span><span class="tok">vably</span></div>
+    </div>
+    <p style="margin-top:14px">Some entries are <b>control tokens</b>: nobody types them, they mark the structure of a chat.</p>
+    <table class="t">
+      <tr><th>id</th><th>token</th><th>meaning</th></tr>
+      <tr><td class="mono">128000</td><td><span class="tok ctrl">&lt;|begin_of_text|&gt;</span></td><td>start of everything</td></tr>
+      <tr><td class="mono">128006 / 128007</td><td><span class="tok ctrl">&lt;|start_header_id|&gt;</span> <span class="tok ctrl">&lt;|end_header_id|&gt;</span></td><td>wrap who is speaking (user / assistant)</td></tr>
+      <tr><td class="mono">128009</td><td><span class="tok ctrl">&lt;|eot_id|&gt;</span></td><td>"this message is done"</td></tr>
+      <tr><td class="mono">128100</td><td><span class="tok tag">&lt;user_synthetic&gt;</span></td><td><b>ours</b>: start of the guess</td></tr>
+      <tr><td class="mono">128101</td><td><span class="tok tag">&lt;/user_synthetic&gt;</span></td><td><b>ours</b>: end of the guess</td></tr>
+    </table>
+    <div class="callout"><b>A detail that is easy to get wrong.</b> WildChat users sometimes paste the literal text <span class="mono">&lt;|eot_id|&gt;</span>. If that became the real control token, the model would think the message ended there. So anything a user wrote is always cut as plain text, and only our code inserts real control tokens:
+      <div class="pieces" style="margin-top:8px"><div><span class="mono q">"I said &lt;|eot_id|&gt; lol"</span><span class="arr">→</span><span class="tok">I</span><span class="tok">␣said</span><span class="tok">␣&lt;|</span><span class="tok">e</span><span class="tok">ot</span><span class="tok">_id</span><span class="tok">|</span><span class="tok">&gt;</span><span class="tok">␣lol</span><span class="why">9 normal pieces</span></div></div>
+      <span class="note">Code: <span class="mono">src/examples.py</span>, <span class="mono">split_special_tokens=True</span>.</span>
+    </div>
+
+    <h3 class="sub3"><span class="pnum">c</span>Lay it out in Llama's chat format</h3>
+    <p>Each message is written as <i>header + text + <span class="mono">&lt;|eot_id|&gt;</span></i>. The <b>last answer is left open</b>: its <span class="mono">&lt;|eot_id|&gt;</span> is removed. That is exactly where Llama would normally say "answer finished", and it is where our tag goes. Then come the tag, the real user message, the closing tag and <span class="mono">&lt;|eot_id|&gt;</span>.</p>
+<pre class="code"><span class="cm2"># src/examples.py</span>
+def target(self, user_text):
+    return [self.open] + self.text(user_text) + [self.close, self.eot]
+    <span class="cm2">#      &lt;user_synthetic&gt;   real user message     &lt;/user_synthetic&gt; &lt;|eot_id|&gt;</span>
+
+def encode(self, example):
+    ctx = self.context(example["context"])   <span class="cm2"># conversation, last answer left open</span>
+    tgt = self.target(example["target"])
+    return {"input_ids": ctx + tgt,
+            "labels":    [IGNORE] * len(ctx) + tgt}   <span class="cm2"># IGNORE = -100</span></pre>
+    <p>The real output for example 1 is 30 numbers. Hover a row.</p>
+    <div class="enc">
+      <table class="tokt" id="tokt">
+        <thead><tr><th>pos</th><th>piece</th><th>input id</th><th>label (answer key)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="encside">
+        <div class="info sticky" id="tokt-info">Hover a row.</div>
+        <div class="legend" style="margin-top:12px; flex-direction:column; gap:6px">
+          <span><i class="sw" style="background:var(--ctx)"></i>label −100: read, not graded</span>
+          <span><i class="sw" style="background:var(--tag-bg);outline:1px solid var(--tag)"></i>graded: our tags + end</span>
+          <span><i class="sw" style="background:var(--real-bg);outline:1px solid var(--real)"></i>graded: the real user message</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub3"><span class="pnum">d</span>The labels: what gets graded</h3>
+    <p><b>−100</b> means "don't grade here": the model reads these tokens but nobody checks what it predicts. <b>A real id</b> means "here you should have produced this token". Only the tagged part has real ids, because the model already knows how to chat; we only want to teach it the new habit.</p>
+    <p><b>The confusing part:</b> a model always predicts the <i>next</i> token. So the label at position 20 is compared with what the model said <i>while standing at position 19</i>. Read it like this:</p>
+    <table class="t shift">
+      <tr><th>the model has read up to…</th><th>it should say next</th><th></th></tr>
+      <tr><td><span class="pos">19</span><span class="tok">?</span> <span class="muted">(answer finished)</span></td><td><span class="tok tag">&lt;user_synthetic&gt;</span></td><td><b>the hard part:</b> open a guess instead of ending</td></tr>
+      <tr><td><span class="pos">20</span><span class="tok tag">&lt;user_synthetic&gt;</span></td><td><span class="tok tgt">prediction</span></td><td>write like the user</td></tr>
+      <tr><td><span class="pos">21</span><span class="tok tgt">prediction</span></td><td><span class="tok tgt">␣of</span></td><td></td></tr>
+      <tr><td class="muted">…</td><td class="muted">…</td><td></td></tr>
+      <tr><td><span class="pos">27</span><span class="tok tgt">␣war</span></td><td><span class="tok tag">&lt;/user_synthetic&gt;</span></td><td><b>close</b> the guess</td></tr>
+      <tr><td><span class="pos">28</span><span class="tok tag">&lt;/user_synthetic&gt;</span></td><td><span class="tok tag">&lt;|eot_id|&gt;</span></td><td>then stop</td></tr>
+    </table>
+    <p class="note">10 graded predictions in this example; the other 19 positions are only read.</p>
+
+    <div class="cards c3" style="margin-top:16px">
+      <div class="card"><div class="badge">✓</div><h4>The tags</h4><p>Can be learned almost perfectly: the place to open and close a guess follows a clear pattern.</p><p class="res">P(opening tag) went from ~0 to <b>0.98</b>.</p></div>
+      <div class="card"><div class="badge">≈</div><h4>The user's words</h4><p>The answer key says the exact words were "prediction of russia ukraine war". No model can know that from "How may I assist you?". The words can only become <i>more likely</i>.</p><p class="res">Reply loss went from 3.20 to ~<b>2.28</b>, never near 0.</p></div>
+      <div class="card"><div class="badge">×</div><h4>Everything else</h4><p>The conversation itself is never graded, so the model is never pushed to change how it answers.</p><p class="res">Label −100 on 19 of 30 positions here.</p></div>
+    </div>
+    <p class="note" style="text-align:center; margin-top:14px"><b>In one sentence:</b> split the conversation after each answer, turn it into dictionary numbers in Llama's format, put the user's real next message inside the two tags, and mark only that tagged part as graded.</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2><span class="num">5</span>What actually gets trained</h2>
+    <p class="lead">Everything in the model is frozen. The only things that can change are two rows of the word table: the two tags.</p>
+    <div class="model">
+      <div>
+        <div class="stack" id="stack"></div>
+        <div style="margin-top:14px">
+          <div class="table" id="table"></div>
+          <p class="note">The word table has 128,256 rows, one per token. Rows 128100 and 128101 were unused "reserved" slots in Llama 3; we rename them <span class="mono">&lt;user_synthetic&gt;</span> and <span class="mono">&lt;/user_synthetic&gt;</span>, so the vocabulary does not grow.</p>
+        </div>
+      </div>
+      <div>
+        <div class="stat">4,096<small>numbers trained (1B: 2 rows × 2,048)</small></div>
+        <div class="bar"><i></i></div>
+        <div class="note" style="margin-top:0">out of ~1.24 billion. That is 0.0003%: the red line above is drawn at its minimum visible width.</div>
+        <div class="stat" style="margin-top:22px">16,384<small>on the 8B model (2 rows × 4,096, in both the input and output tables, which are separate there)</small></div>
+        <p class="note" style="margin-top:18px"><b>Starting point:</b> both rows are set to the average of all real word rows (Minnow's recipe). Training then moves only them.</p>
+        <p class="note"><b>Why it is safe:</b> until the model writes the opening tag, its answers are exactly the original model's, because nothing else changed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <h2><span class="num">6</span>One training step</h2>
+    <p class="lead">Click through, or press play.</p>
+    <div class="steps" id="steps"></div>
+    <div class="stage">
+      <svg id="svg" viewBox="0 0 420 250" width="100%"></svg>
+      <div id="steptext"></div>
+    </div>
+    <div class="ctrlrow"><button id="play">▶ play</button><span class="note" style="margin:0">This repeats over ~34k training examples (dev build).</span></div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <h2><span class="num">7</span>Where the examples come from</h2>
+    <p class="lead">WildChat: real people chatting with ChatGPT. Every user message that follows an answer becomes one example. User text is never rewritten.</p>
+    <div class="funnel" id="funnel"></div>
+    <div class="split">
+      <div style="flex:33856;background:#3f3f3a">train 33,856</div>
+      <div style="flex:3680;background:#1d4ed8">val 3,680</div>
+      <div style="flex:3860;background:#047857">test 3,860</div>
+    </div>
+    <p class="note">Split by user, so nobody appears in two splits (0 overlap). Kept on purpose: bot traffic, heavy users, short replies like "continue" and "thanks". Removed: a reply already seen in another conversation (e.g. "why do people hate yakkity yak" ×30).</p>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <h2><span class="num">8</span>The B's: what the model does before training</h2>
+    <p class="lead">Four ways to get the plain model to guess the user's next message, with no training. They show where we start, so we can show training does better.</p>
+    <div class="cards c4">
+      <div class="card"><div class="badge">B0</div><h4>Do nothing</h4><p>Let the normal model continue after its answer.</p><p class="res">Ends its turn. Never writes &lt;user_synthetic&gt; (≈ 1 in 10 billion).</p></div>
+      <div class="card"><div class="badge">B1</div><h4>Ask it</h4><p>Instruction: "after your answer, write your guess between the tags."</p><p class="res">Ignores it. Forced to start: 139 of 140 guesses empty.</p></div>
+      <div class="card"><div class="badge">B2</div><h4>Make it play the user</h4><p>Insert the "now the user speaks" marker by hand.</p><p class="res">Writes something, but ~1/3 sound like an assistant ("Here is…").</p></div>
+      <div class="card"><div class="badge">B3</div><h4>Add the tags, untrained</h4><p>The two new tags exist, at their starting values.</p><p class="res">Never closes the guess (0 of 140).</p></div>
+    </div>
+    <div class="card wide"><div class="badge">E1</div><h4>The two tags, trained</h4><p>Same test, nothing forced: after an answer, does it write &lt;user_synthetic&gt;, a real guess and &lt;/user_synthetic&gt; on its own?</p><p class="res">Runs right after training (section 9).</p></div>
+    <p class="note">B0–B3 measured on 826 balanced test examples, 1B model (docs/baselines.md). MVP success = the model uses the tags; how close its guesses are to real replies is measured and reported, not pass/fail.</p>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <h2><span class="num">9</span>The first training run<span class="status" id="runstatus">finished</span></h2>
+    <p class="lead">Llama 3.2 1B on a rented NVIDIA A40 (RunPod), 33,856 training examples, 4,232 steps of 8 examples each. Every 200 steps it is checked on the same 500 <b>validation users</b>, people it never trains on.</p>
+    <div class="charts">
+      <div class="chart">
+        <h3>Does it use the tags?</h3>
+        <p class="cap">Probability of writing each tag at the right moment (1 = always)</p>
+        <div class="legend2"><span class="s1"><i style="background:var(--c)"></i>opens &lt;user_synthetic&gt; after an answer</span><span class="s2"><i style="background:var(--c)"></i>closes &lt;/user_synthetic&gt; after the guess</span></div>
+        <svg id="ch1" viewBox="0 0 420 230"></svg>
+      </div>
+      <div class="chart">
+        <h3>How surprised is it by the real reply?</h3>
+        <p class="cap">Average surprise per token of what the user really said next (lower = better guesses)</p>
+        <div class="legend2"></div>
+        <svg id="ch2" viewBox="0 0 420 230"></svg>
+      </div>
+    </div>
+    <details class="tbl"><summary>Show the numbers</summary><table class="t" id="valtable"></table></details>
+    <p class="note" id="runnote"></p>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <h2><span class="num">10</span>Roadmap</h2>
+    <div class="cards c3">
+      <div class="card"><div class="badge">1</div><h4>Anticipate (MVP, now)</h4><p>Can two trained rows make the model write a guess and close it?</p></div>
+      <div class="card"><div class="badge">2</div><h4>Adapt</h4><p>Does keeping its own guess in context make the next answer better?</p></div>
+      <div class="card"><div class="badge">3</div><h4>Calibrate</h4><p>Can the gap between guesses and real replies make the model more reliable?</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- 2: token strip ---------- */
+const toks = [
+  ["<|begin_of_text|>", "ctrl", "Start of the sequence."],
+  ["<|start_header_id|>user<|end_header_id|>", "ctrl", "Header: a user message starts."],
+  ["how", "", "User's message. Context only."], [" long", ""], [" does", ""], [" it", ""], [" take", ""], [" to", ""], [" orbit", ""], [" the", ""], [" sun", ""], ["?", ""],
+  ["<|eot_id|>", "ctrl", "End of the user's turn."],
+  ["<|start_header_id|>assistant<|end_header_id|>", "ctrl", "Header: the assistant answers."],
+  ["The", "", "The answer (written by ChatGPT in WildChat). Context only: the model is not graded on it."], [" time", ""], [" it", ""], [" takes", ""], [" for", ""], [" an", ""], [" object", ""], [" …", ""],
+  ["<user_synthetic>", "tag", "New token #1. Graded: the model must learn to write it right after an answer. This is what teaches it to start a guess on its own."],
+  ["how", "tgt", "The real next user message, unchanged. Graded: the model is pushed to give it high probability."], [" long", "tgt"], [" does", "tgt"], [" it", "tgt"], [" take", "tgt"], [" to", "tgt"], [" run", "tgt"], [" in", "tgt"], [" a", "tgt"], [" circle", "tgt"],
+  ["</user_synthetic>", "tag", "New token #2. Graded: the model must learn to close its guess."],
+  ["<|eot_id|>", "tag", "Normal end of turn. Graded too, so the model still stops after the guess."],
+];
+const strip = document.getElementById("strip"), info = document.getElementById("tokinfo");
+let lastNote = "";
+toks.forEach(([t, k, note]) => {
+  if (note) lastNote = note;
+  const n = note || lastNote;
+  const s = document.createElement("span");
+  s.className = "tok " + (k === "ctrl" ? "ctrl" : k);
+  s.textContent = t;
+  const graded = k === "tag" || k === "tgt";
+  s.onmouseenter = () => {
+    strip.querySelectorAll(".tok").forEach(x => x.classList.remove("on"));
+    s.classList.add("on");
+    info.innerHTML = `<b>${t.replace(/</g,"&lt;")}</b> · ${graded ? "<span style='color:var(--real)'>graded (loss)</span>" : "<span style='color:var(--muted)'>not graded</span>"} — ${n}`;
+  };
+  strip.appendChild(s);
+});
+
+
+/* ---------- 3: the 30-token encoding ---------- */
+const enc30 = [
+  [128000,"<|begin_of_text|>"],[128006,"<|start_header_id|>"],[882,"user"],[128007,"<|end_header_id|>"],[271,"\\n\\n"],
+  [15339,"hello"],[128009,"<|eot_id|>"],[128006,"<|start_header_id|>"],[78191,"assistant"],[128007,"<|end_header_id|>"],
+  [271,"\\n\\n"],[9906,"Hello"],[0,"!"],[2650,"␣How"],[1253,"␣may"],[358,"␣I"],[7945,"␣assist"],[499,"␣you"],[3432,"␣today"],[30,"?"],
+  [128100,"<user_synthetic>"],[70031,"prediction"],[315,"␣of"],[436,"␣r"],[29578,"ussia"],[577,"␣u"],[78836,"kraine"],[4208,"␣war"],
+  [128101,"</user_synthetic>"],[128009,"<|eot_id|>"],
+];
+const CTX = 20;
+const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const part = i => i <= 6 ? "U1, the user's first message" : i < CTX ? "A1, the answer (left open: no <|eot_id|> at its end)" : "the target";
+const tbody = document.querySelector("#tokt tbody"), tinfo = document.getElementById("tokt-info");
+enc30.forEach(([id, piece], i) => {
+  const graded = i >= CTX, isTag = graded && (id >= 128000);
+  const tr = document.createElement("tr");
+  tr.className = graded ? (isTag ? "g-tag" : "g-tgt") : "ctx";
+  tr.innerHTML = `<td>${i}</td><td>${esc(piece)}</td><td>${id}</td><td class="lab">${graded ? id : "−100"}</td>`;
+  tr.onmouseenter = () => {
+    tbody.querySelectorAll("tr").forEach(r => r.classList.remove("on", "prev"));
+    tr.classList.add("on");
+    if (graded) tbody.children[i - 1].classList.add("prev");
+    const p = esc(piece), prev = i ? esc(enc30[i - 1][1]) : "";
+    tinfo.innerHTML = graded
+      ? `<b>pos ${i}: ${p}</b><br><span style="color:var(--real)">graded</span>. Label ${id}. The model is checked while standing at <b>pos ${i - 1}</b> (${prev}): it should have predicted <b>${p}</b> as the next token.${i === CTX ? "<br><br>This is the key one: after the answer, open a guess instead of ending." : ""}`
+      : `<b>pos ${i}: ${p}</b><br><span style="color:var(--muted)">not graded</span> (label −100). Part of ${esc(part(i))}. The model reads it as context; whatever it predicts next here is ignored.`;
+  };
+  tbody.appendChild(tr);
+});
+
+/* ---------- 4: model + table ---------- */
+const stack = document.getElementById("stack");
+const layers = [["output: next-token scores", "frozen 🔒 (shares the word table on 1B)"]];
+for (const i of [16, 15, "…", 2, 1]) layers.push([i === "…" ? "…" : `transformer layer ${i}`, i === "…" ? "" : "frozen 🔒"]);
+layers.push(["word table (embeddings)", "frozen except 2 rows"]);
+layers.forEach(([a, b], i) => {
+  const d = document.createElement("div");
+  d.className = "layer" + (i === layers.length - 1 ? " emb" : "");
+  d.innerHTML = `<span>${a}</span><span>${b}</span>`;
+  stack.appendChild(d);
+});
+const table = document.getElementById("table");
+const rows = [["0", "!"], ["1", "\""], ["…"], ["128000", "begin"], ["…"], ["128100", "<user_synthetic>", 1], ["128101", "</user_synthetic>", 1], ["…"], ["128255", "reserved"]];
+rows.forEach(([id, name, hot]) => {
+  const r = document.createElement("div");
+  if (id === "…") { r.className = "row dots"; r.textContent = "⋮"; table.appendChild(r); return; }
+  r.className = "row" + (hot ? " hot" : "");
+  r.title = name;
+  r.innerHTML = `<span>${id}</span><div class="cells">${"<i></i>".repeat(24)}</div>`;
+  table.appendChild(r);
+});
+setInterval(() => {
+  table.querySelectorAll(".row.hot .cells i").forEach(c => { c.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2); });
+}, 700);
+
+/* ---------- 4: stepper ---------- */
+const S = [
+  ["Read", "The whole example goes in: the conversation, the answer, then the tag, the real reply, the closing tag.",
+   "Same as any normal forward pass. Nothing special happens yet."],
+  ["Predict", "At every position the frozen model scores all 128,256 possible next tokens.",
+   "Right after the answer, before training, <b>&lt;user_synthetic&gt;</b> gets about 1 in 10 billion. <b>&lt;|eot_id|&gt;</b> (stop) gets ~70%."],
+  ["Grade", "Compare the scores with what actually comes next, but only on the colored span (tag → reply → closing tag → stop).",
+   "The answer is not graded. The error is one number: the loss."],
+  ["Blame", "Work backwards: how should each number in the model move to lower the loss?",
+   "Every frozen part gets a suggestion, and every suggestion is thrown away except the ones for the two tag rows."],
+  ["Nudge", "Move the two tag rows a little. Nothing else changes.",
+   "Over many examples, the opening tag becomes a likely next token right after an answer, and the closing tag after the guess."],
+];
+const stepsEl = document.getElementById("steps"), txt = document.getElementById("steptext"), svg = document.getElementById("svg");
+let cur = 0, timer = null;
+S.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.textContent = `${i + 1}. ${name}`;
+  b.onclick = () => { stop(); show(i); };
+  stepsEl.appendChild(b);
+});
+function draw(i) {
+  const hot = "var(--tag)", ink = "var(--ink)", mut = "var(--frozen)";
+  const blocks = [0, 1, 2, 3].map(k => {
+    const y = 40 + k * 34;
+    return `<rect x="150" y="${y}" width="120" height="26" rx="6" fill="none" stroke="${mut}" stroke-dasharray="${i === 3 ? "3 3" : "0"}"/>
+            <text x="210" y="${y + 17}" text-anchor="middle" style="fill:var(--muted)">frozen 🔒</text>`;
+  }).join("");
+  const emb = `<rect x="150" y="180" width="120" height="26" rx="6" fill="none" stroke="${i === 4 ? hot : ink}" stroke-width="${i === 4 ? 2.5 : 1}"/>
+               <text x="210" y="197" text-anchor="middle">word table</text>
+               <rect x="276" y="182" width="${i === 4 ? 46 : 38}" height="9" rx="2" fill="${hot}" opacity="${i === 4 ? 1 : .55}"/>
+               <rect x="276" y="195" width="${i === 4 ? 46 : 38}" height="9" rx="2" fill="${hot}" opacity="${i === 4 ? 1 : .55}"/>
+               <text x="330" y="200" style="fill:var(--tag)">2 rows</text>`;
+  const input = `<text x="210" y="238" text-anchor="middle" style="fill:${i === 0 ? ink : 'var(--muted)'}">example tokens in ↑</text>`;
+  const out = `<text x="210" y="26" text-anchor="middle" style="fill:${i === 1 ? ink : 'var(--muted)'}">↑ scores for the next token</text>`;
+  let extra = "";
+  if (i === 1) extra = `<text x="20" y="80">P(stop) ~70%</text><rect x="20" y="86" width="100" height="8" rx="2" fill="var(--ink)" opacity=".7"/>
+                        <text x="20" y="116">P(tag) ~0</text><rect x="20" y="122" width="1.5" height="8" fill="${hot}"/>`;
+  if (i === 2) extra = `<text x="20" y="90" style="fill:var(--real)">graded span only</text><text x="20" y="110">loss = one number</text>`;
+  if (i === 3) extra = `<path d="M300 40 C 360 60, 360 170, 325 185" fill="none" stroke="${hot}" stroke-width="2" marker-end="url(#ah)"/>
+                        <text x="20" y="100">updates for the</text><text x="20" y="116">frozen parts: dropped</text>`;
+  if (i === 4) extra = `<text x="20" y="100" style="fill:var(--tag)">only these 2 rows</text><text x="20" y="116" style="fill:var(--tag)">move a little</text>`;
+  svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${hot}"/></marker></defs>` +
+    blocks + emb + input + out + extra;
+}
+function show(i) {
+  cur = i;
+  stepsEl.querySelectorAll("button").forEach((b, k) => b.classList.toggle("active", k === i));
+  txt.innerHTML = `<p><b>${S[i][1]}</b></p><p class="note">${S[i][2]}</p>`;
+  draw(i);
+}
+function stop() { clearInterval(timer); timer = null; document.getElementById("play").textContent = "▶ play"; }
+document.getElementById("play").onclick = () => {
+  if (timer) return stop();
+  document.getElementById("play").textContent = "❚❚ pause";
+  timer = setInterval(() => show((cur + 1) % S.length), 2600);
+};
+show(0);
+
+/* ---------- 5: funnel ---------- */
+const F = [["WildChat conversations read", 59857], ["English", 29634], ["≥ 1 follow-up message, clean", 13205],
+           ["examples (one per follow-up)", 41396]];
+const max = Math.max(...F.map(f => f[1]));
+const fun = document.getElementById("funnel");
+F.forEach(([name, v]) => {
+  fun.insertAdjacentHTML("beforeend",
+    `<div class="fl"><span>${name}</span><div class="b" style="width:${(100 * v / max).toFixed(1)}%"></div><span class="v">${v.toLocaleString()}</span></div>`);
+});
+
+/* ---------- 7: training run (validation checks; update VAL as the run goes) ---------- */
+const TOTAL_STEPS = 4232;
+// [step, P(open), P(close), reply NLL, loss] from checkpoints/1b-full/log.jsonl ("val" rows)
+const VAL = [[0, 0.0, 0.0, 3.201, 4.457], [200, 0.8407, 0.6642, 2.421, 2.144], [400, 0.9455, 0.4283, 2.331, 2.075], [600, 0.9596, 0.538, 2.319, 2.054], [800, 0.9658, 0.5608, 2.317, 2.047], [1000, 0.9744, 0.5475, 2.296, 2.037], [1200, 0.9747, 0.5963, 2.301, 2.027], [1400, 0.9734, 0.6063, 2.303, 2.032], [1600, 0.9789, 0.7446, 2.33, 2.041], [1800, 0.98, 0.5438, 2.29, 2.029], [2000, 0.9832, 0.631, 2.303, 2.024], [2200, 0.9839, 0.4278, 2.274, 2.031], [2400, 0.9828, 0.5612, 2.285, 2.019], [2600, 0.984, 0.664, 2.302, 2.021], [2800, 0.9833, 0.6333, 2.298, 2.018], [3000, 0.9835, 0.5696, 2.282, 2.013], [3200, 0.9833, 0.5369, 2.279, 2.014], [3400, 0.9849, 0.6065, 2.287, 2.012], [3600, 0.9851, 0.5407, 2.276, 2.011], [3800, 0.9853, 0.5708, 2.279, 2.009], [4000, 0.9852, 0.5565, 2.276, 2.009], [4200, 0.9852, 0.5484, 2.276, 2.01], [4232, 0.9852, 0.5488, 2.276, 2.009]];
+const tip = document.createElement("div"); tip.className = "tip"; document.body.appendChild(tip);
+function lineChart(svgId, series, yMin, yMax, yTicks, fmt) {
+  const svg = document.getElementById(svgId), W = 420, H = 230, L = 38, R = 130, T = 10, B = 28;
+  const x = s => L + (W - L - R) * s / TOTAL_STEPS, y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
+  let g = `<g class="grid">`;
+  yTicks.forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`);
+  [0, 1000, 2000, 3000, 4000].forEach(s => g += `<text x="${x(s)}" y="${H - 8}" text-anchor="middle">${s}</text>`);
+  g += `</g><text x="${W - R + 8}" y="${H - 8}" text-anchor="start">step</text>`;
+  series.forEach(({ idx, cls, name }) => {
+    const pts = VAL.map(r => [x(r[0]), y(r[idx])]);
+    g += `<g class="${cls}"><polyline fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    pts.forEach(([px, py]) => g += `<circle cx="${px}" cy="${py}" r="4" fill="var(--c)" stroke="var(--panel)" stroke-width="2"/>`);
+    const last = VAL[VAL.length - 1];
+    g += `<text class="lbl" x="${pts[pts.length - 1][0] + 8}" y="${pts[pts.length - 1][1] + 4}">${fmt(last[idx])}${name ? " " + name : ""}</text></g>`;
+  });
+  g += `<line id="${svgId}x" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/>`;
+  g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="${svgId}hit"/>`;
+  svg.innerHTML = g;
+  const hit = document.getElementById(svgId + "hit"), cross = document.getElementById(svgId + "x");
+  hit.addEventListener("mousemove", e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const sx = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+    const r = VAL.reduce((a, b) => Math.abs(x(b[0]) - sx) < Math.abs(x(a[0]) - sx) ? b : a);
+    cross.setAttribute("x1", x(r[0])); cross.setAttribute("x2", x(r[0])); cross.style.display = "";
+    tip.innerHTML = `<b>step ${r[0]}</b><br>` + series.map(s => `<span class="${s.cls}"><i style="display:inline-block;width:10px;height:3px;background:var(--c);vertical-align:3px;margin-right:5px"></i></span>${s.long}: <b>${fmt(r[s.idx])}</b>`).join("<br>");
+    tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 10) + "px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.style.display = "none"; cross.style.display = "none"; });
+}
+lineChart("ch1", [{ idx: 1, cls: "s1", name: "opens", long: "opens" }, { idx: 2, cls: "s2", name: "closes", long: "closes" }],
+  0, 1, [0, 0.25, 0.5, 0.75, 1], v => v.toFixed(2));
+lineChart("ch2", [{ idx: 3, cls: "s1", name: "", long: "surprise (NLL)" }], 2, 3.4, [2, 2.4, 2.8, 3.2], v => v.toFixed(2));
+document.getElementById("valtable").innerHTML = "<tr><th>Step</th><th>Opens</th><th>Closes</th><th>Surprise (NLL)</th><th>Loss</th></tr>" +
+  VAL.map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(4)}</td><td>${r[2].toFixed(4)}</td><td>${r[3].toFixed(3)}</td><td>${r[4].toFixed(3)}</td></tr>`).join("");
+const lastStep = VAL[VAL.length - 1][0];
+document.getElementById("runnote").textContent = lastStep < TOTAL_STEPS
+  ? `Step ${lastStep} of ${TOTAL_STEPS} (${Math.round(100 * lastStep / TOTAL_STEPS)}%). Step 0 = before training (the B3 starting point on these users). These are probabilities on real replies; whether it writes a whole guess on its own is the E1 test after training.`
+  : `Training finished: ${TOTAL_STEPS} steps in 61 minutes. Step 0 = before training. Best validation loss 2.009 at step 4,000 (the saved rows). The opening tag is learned (0.985); the closing tag stays near 0.55, so the model is often unsure where a user message ends. Reply surprise fell from 3.20 to 2.28. Whether it writes a whole guess on its own is the E1 test below.`;
+</script>
+</body>
+</html>

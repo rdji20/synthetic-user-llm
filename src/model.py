@@ -100,3 +100,45 @@ def load(model_id: str, device: str = "mps", dtype=torch.bfloat16, init: bool = 
         if n != n_expected:
             raise RuntimeError(f"expected {n_expected} trainable parameters, got {n}")
     return tok, model.to(device)
+
+
+# ---------- trained rows: fp32 master copy, save, load ----------
+
+def _token_layers(model):
+    """PEFT TrainableTokens layers that own their values ({'embed_tokens': layer, 'lm_head': layer})."""
+    from peft.tuners.trainable_tokens.layer import TrainableTokensLayer
+
+    out = {}
+    for name, mod in model.named_modules():
+        if isinstance(mod, TrainableTokensLayer) and not mod.tied_adapter:
+            key = "lm_head" if "lm_head" in name else "embed_tokens"
+            out[key] = mod
+    return out
+
+
+def keep_rows_in_fp32(model):
+    """Store the trainable rows in float32 while the rest of the model stays bf16.
+
+    PEFT casts them to the weight dtype in the forward pass, so gradients and Adam updates happen in
+    fp32. Without this, small updates to bf16 values (~3 significant digits) get rounded away.
+    """
+    for layer in _token_layers(model).values():
+        for p in layer.trainable_tokens_delta.values():
+            p.data = p.data.float()
+
+
+def trained_rows(model) -> dict:
+    """The current values of the two tag rows, per table, as fp32 CPU tensors (what a checkpoint stores)."""
+    return {k: layer.trainable_tokens_delta["default"].detach().float().cpu().clone()
+            for k, layer in _token_layers(model).items()}
+
+
+@torch.no_grad()
+def set_rows(model, rows: dict):
+    """Write saved tag rows into a plain (non-PEFT) model: the trained model, ready for inference."""
+    ids = torch.tensor(list(NEW_TOKENS))
+    w_in = model.get_input_embeddings().weight
+    w_in[ids] = rows["embed_tokens"].to(w_in)
+    if not _tied(model):
+        w_out = model.get_output_embeddings().weight
+        w_out[ids] = rows["lm_head"].to(w_out)

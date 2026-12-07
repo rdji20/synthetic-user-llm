@@ -1,0 +1,135 @@
+206 eligible test conversations, using 50
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 8167.42it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+1/50  15s
+2/50  21s
+3/50  28s
+4/50  33s
+5/50  45s
+6/50  59s
+7/50  67s
+8/50  79s
+9/50  85s
+10/50  94s
+11/50  105s
+12/50  116s
+13/50  126s
+14/50  132s
+15/50  136s
+16/50  147s
+17/50  167s
+18/50  175s
+19/50  194s
+20/50  201s
+21/50  212s
+22/50  225s
+23/50  241s
+24/50  250s
+25/50  260s
+26/50  273s
+27/50  281s
+28/50  294s
+29/50  303s
+30/50  312s
+31/50  326s
+32/50  335s
+33/50  348s
+34/50  355s
+35/50  371s
+36/50  392s
+37/50  404s
+38/50  416s
+39/50  434s
+40/50  444s
+41/50  451s
+42/50  460s
+43/50  465s
+44/50  472s
+45/50  478s
+46/50  482s
+47/50  493s
+48/50  501s
+49/50  513s
+50/50  521s
+{
+  "f1": {
+    "A": 0.2553139768943298,
+    "B": 0.21367583106405408,
+    "B_minus_A": -0.041638145830275704,
+    "ci95": [
+      -0.07058035377923765,
+      -0.015574343446625703
+    ],
+    "n": 50
+  },
+  "reply_nll": {
+    "A": 2.869341987532221,
+    "B": 2.9808533662149275,
+    "B_minus_A": 0.11151137868270626,
+    "ci95": [
+      0.07171724956414657,
+      0.15617887335009287
+    ],
+    "n": 50
+  },
+  "answer_nll": {
+    "A": 1.5893906075951185,
+    "B": 1.4520448617959267,
+    "B_minus_A": -0.13734574579919176,
+    "ci95": [
+      -0.1655543892041031,
+      -0.11089213600952975
+    ],
+    "n": 50
+  },
+  "copy_prev_user_pct": {
+    "A": 46.0,
+    "B": 18.0,
+    "B_minus_A": -28.0,
+    "ci95": [
+      -38.66666666666667,
+      -18.0
+    ],
+    "n": 50
+  },
+  "copy_own_prev_guess_pct": {
+    "A": 28.666666666666668,
+    "B": 82.66666666666667,
+    "B_minus_A": 54.0,
+    "ci95": [
+      42.666666666666664,
+      64.66666666666666
+    ],
+    "n": 50
+  },
+  "opened_pct": {
+    "A": 100.0,
+    "B": 99.33333333333333,
+    "B_minus_A": -0.6666666666666665,
+    "ci95": [
+      -1.9999999999999998,
+      0.0
+    ],
+    "n": 50
+  },
+  "stopped_after_close_pct": {
+    "A": 84.0,
+    "B": 78.66666666666667,
+    "B_minus_A": -5.333333333333334,
+    "ci95": [
+      -12.666666666666668,
+      1.3333333333333328
+    ],
+    "n": 50
+  },
+  "context_tokens": {
+    "A": 581.66,
+    "B": 636.52,
+    "B_minus_A": 54.86,
+    "ci95": [
+      43.64666666666667,
+      66.92
+    ],
+    "n": 50
+  }
+}

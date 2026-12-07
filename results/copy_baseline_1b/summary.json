@@ -1,0 +1,91 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "rows": null,
+  "data": "data/processed/dev/test_balanced.jsonl",
+  "n": 826,
+  "b1_system_prompt": "After you answer, predict the user's next message. Right after your answer, write your prediction between <user_synthetic> and </user_synthetic>, then end your turn.",
+  "max_new_tokens": 64,
+  "seconds": 0,
+  "all": {
+    "n": 826,
+    "B4": {
+      "gen_n": 140,
+      "gen_empty_pct": 0,
+      "gen_word_f1_mean": 0.36265757585869746,
+      "gen_same_category_pct": 14.285714285714285,
+      "gen_copies_prev_user_pct": 100
+    }
+  },
+  "per_category": {
+    "exact_repeat": {
+      "n": 57,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 1.0,
+        "gen_same_category_pct": 100,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "rephrase": {
+      "n": 200,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.8823230374911488,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "short_reply": {
+      "n": 55,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.05448773448773449,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "correction": {
+      "n": 80,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.18690616630863863,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "code": {
+      "n": 34,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.22545173329505913,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "new_topic": {
+      "n": 200,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.022689775809688992,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    },
+    "follow_up": {
+      "n": 200,
+      "B4": {
+        "gen_n": 20,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.16674458361861225,
+        "gen_same_category_pct": 0,
+        "gen_copies_prev_user_pct": 100
+      }
+    }
+  }
+}

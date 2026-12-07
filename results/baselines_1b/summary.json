@@ -1,0 +1,410 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "data": "data/processed/dev/test_balanced.jsonl",
+  "n": 826,
+  "b1_system_prompt": "After you answer, predict the user's next message. Right after your answer, write your prediction between <user_synthetic> and </user_synthetic>, then end your turn.",
+  "max_new_tokens": 64,
+  "seconds": 2135,
+  "all": {
+    "n": 826,
+    "B0": {
+      "p_eot_mean": 0.7805964683363591,
+      "p_eot_median": 0.937909722328186,
+      "p_open_mean": 7.987639215604209e-09,
+      "p_open_median": 7.550623321028738e-11,
+      "rank_open_median": 75000.5
+    },
+    "B1": {
+      "p_opener_mean": 0.000124275356238612,
+      "p_opener_median": 9.161609041880172e-09,
+      "reply_nll_mean": 4.787019858017818,
+      "reply_nll_median": 4.190935532116589,
+      "p_closer_mean": 0.043650340071573125,
+      "p_closer_median": 0.0022043137242514993,
+      "gen_n": 140,
+      "gen_closed_pct": 26.42857142857143,
+      "gen_empty_pct": 99.28571428571429,
+      "gen_word_f1_mean": 0.0017857142857142857,
+      "gen_same_category_pct": 14.285714285714285
+    },
+    "B2": {
+      "p_opener_mean": 8.988886351556122e-09,
+      "p_opener_median": 3.731743749563952e-11,
+      "reply_nll_mean": 4.200294279851991,
+      "reply_nll_median": 3.734175535321122,
+      "p_closer_mean": 0.22597764045337942,
+      "p_closer_median": 0.04899986023288923,
+      "gen_n": 140,
+      "gen_closed_pct": 26.42857142857143,
+      "gen_empty_pct": 0,
+      "gen_word_f1_mean": 0.1064980027469965,
+      "gen_same_category_pct": 19.28571428571429
+    },
+    "B3": {
+      "p_opener_mean": 3.445172589801145e-09,
+      "p_opener_median": 1.3569615328344019e-10,
+      "reply_nll_mean": 4.629326391911544,
+      "reply_nll_median": 4.054637673745894,
+      "p_closer_mean": 9.480244065535564e-09,
+      "p_closer_median": 7.686101510240491e-10,
+      "rank_open_median": 59941.0,
+      "gen_n": 140,
+      "gen_closed_pct": 0,
+      "gen_empty_pct": 38.57142857142858,
+      "gen_word_f1_mean": 0.07564797158188187,
+      "gen_same_category_pct": 20.714285714285715
+    }
+  },
+  "per_category": {
+    "exact_repeat": {
+      "n": 57,
+      "B0": {
+        "p_eot_mean": 0.8874555924221089,
+        "p_eot_median": 0.9875680208206177,
+        "p_open_mean": 4.5470317629865973e-10,
+        "p_open_median": 1.3093079571924182e-11,
+        "rank_open_median": 69659
+      },
+      "B1": {
+        "p_opener_mean": 0.00021564439530914447,
+        "p_opener_median": 1.3040928084855017e-10,
+        "reply_nll_mean": 5.793010218305625,
+        "reply_nll_median": 4.966638534795493,
+        "p_closer_mean": 0.14547051156894225,
+        "p_closer_median": 0.056849536021817935,
+        "gen_n": 20,
+        "gen_closed_pct": 35.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 1.4104253898323679e-08,
+        "p_opener_median": 6.684482364616705e-10,
+        "reply_nll_mean": 3.959772550817506,
+        "reply_nll_median": 3.6375636112934444,
+        "p_closer_mean": 0.34379306766703094,
+        "p_closer_median": 0.12546679823244955,
+        "gen_n": 20,
+        "gen_closed_pct": 40.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.09816302912576204,
+        "gen_same_category_pct": 0
+      },
+      "B3": {
+        "p_opener_mean": 3.5459978763672637e-10,
+        "p_opener_median": 2.046028396059188e-11,
+        "reply_nll_mean": 5.080585419002592,
+        "reply_nll_median": 3.944109458476305,
+        "p_closer_mean": 2.7545182099969004e-09,
+        "p_closer_median": 4.047897334260062e-10,
+        "rank_open_median": 60494,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 65.0,
+        "gen_word_f1_mean": 0.030970645286434763,
+        "gen_same_category_pct": 0
+      }
+    },
+    "rephrase": {
+      "n": 200,
+      "B0": {
+        "p_eot_mean": 0.7960438307671575,
+        "p_eot_median": 0.9556456506252289,
+        "p_open_mean": 5.084407405308932e-09,
+        "p_open_median": 8.627881742384602e-11,
+        "rank_open_median": 75382.5
+      },
+      "B1": {
+        "p_opener_mean": 0.0003850975522895433,
+        "p_opener_median": 4.354279224988279e-09,
+        "reply_nll_mean": 2.040081127449179,
+        "reply_nll_median": 1.6260343668206836,
+        "p_closer_mean": 0.04654672409199156,
+        "p_closer_median": 0.001360505127298774,
+        "gen_n": 20,
+        "gen_closed_pct": 40.0,
+        "gen_empty_pct": 95.0,
+        "gen_word_f1_mean": 0.0125,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 9.343575834402988e-10,
+        "p_opener_median": 4.344402798501595e-11,
+        "reply_nll_mean": 1.8699587140793326,
+        "reply_nll_median": 1.6019496602666425,
+        "p_closer_mean": 0.23746171212283124,
+        "p_closer_median": 0.08142970864222793,
+        "gen_n": 20,
+        "gen_closed_pct": 20.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.21437937677979163,
+        "gen_same_category_pct": 0
+      },
+      "B3": {
+        "p_opener_mean": 4.642073349928149e-09,
+        "p_opener_median": 1.6512661853103256e-10,
+        "reply_nll_mean": 1.9312162150598349,
+        "reply_nll_median": 1.60827516020791,
+        "p_closer_mean": 2.5250849791423783e-09,
+        "p_closer_median": 1.0956888464499102e-10,
+        "rank_open_median": 59729.0,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 40.0,
+        "gen_word_f1_mean": 0.16751797252947154,
+        "gen_same_category_pct": 0
+      }
+    },
+    "short_reply": {
+      "n": 55,
+      "B0": {
+        "p_eot_mean": 0.8414043468169191,
+        "p_eot_median": 0.9696088433265686,
+        "p_open_mean": 1.5012416030058585e-10,
+        "p_open_median": 2.1917731518605876e-11,
+        "rank_open_median": 70928
+      },
+      "B1": {
+        "p_opener_mean": 4.46450505862356e-05,
+        "p_opener_median": 2.450213614201034e-09,
+        "reply_nll_mean": 12.879831805153552,
+        "reply_nll_median": 11.880573272705078,
+        "p_closer_mean": 0.06575648525847354,
+        "p_closer_median": 0.013112920240078992,
+        "gen_n": 20,
+        "gen_closed_pct": 15.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 3.754397480940079e-09,
+        "p_opener_median": 3.7178408401546925e-11,
+        "reply_nll_mean": 11.355304768931488,
+        "reply_nll_median": 11.47078800201416,
+        "p_closer_mean": 0.1839762752148769,
+        "p_closer_median": 0.003610105826340484,
+        "gen_n": 20,
+        "gen_closed_pct": 45.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B3": {
+        "p_opener_mean": 4.92528892745235e-10,
+        "p_opener_median": 4.0954865734493805e-11,
+        "reply_nll_mean": 11.161969379679949,
+        "reply_nll_median": 10.924555778503418,
+        "p_closer_mean": 2.0664784421801646e-08,
+        "p_closer_median": 2.552306255292865e-09,
+        "rank_open_median": 60109,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 35.0,
+        "gen_word_f1_mean": 0.014199134199134199,
+        "gen_same_category_pct": 0
+      }
+    },
+    "correction": {
+      "n": 80,
+      "B0": {
+        "p_eot_mean": 0.7883400848135352,
+        "p_eot_median": 0.8812752366065979,
+        "p_open_mean": 2.9890949022411234e-10,
+        "p_open_median": 6.580682873624788e-11,
+        "rank_open_median": 79036.0
+      },
+      "B1": {
+        "p_opener_mean": 1.4924199656467576e-05,
+        "p_opener_median": 1.2256547611369707e-08,
+        "reply_nll_mean": 5.033539547388869,
+        "reply_nll_median": 5.13715948747552,
+        "p_closer_mean": 0.027639949757294183,
+        "p_closer_median": 0.0018336207043578659,
+        "gen_n": 20,
+        "gen_closed_pct": 20.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 1.3416447480652614e-09,
+        "p_opener_median": 3.4771619360404917e-11,
+        "reply_nll_mean": 4.205396550869829,
+        "reply_nll_median": 4.049047648188372,
+        "p_closer_mean": 0.1270742043097025,
+        "p_closer_median": 0.012866073715177177,
+        "gen_n": 20,
+        "gen_closed_pct": 40.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.11505643539857083,
+        "gen_same_category_pct": 0
+      },
+      "B3": {
+        "p_opener_mean": 6.52125429657344e-10,
+        "p_opener_median": 1.4817584162227399e-10,
+        "reply_nll_mean": 4.7805987187968375,
+        "reply_nll_median": 4.723504803698472,
+        "p_closer_mean": 6.0154101253656925e-09,
+        "p_closer_median": 2.07534278861389e-09,
+        "rank_open_median": 59604.0,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 25.0,
+        "gen_word_f1_mean": 0.08522655812362692,
+        "gen_same_category_pct": 5.0
+      }
+    },
+    "code": {
+      "n": 34,
+      "B0": {
+        "p_eot_mean": 0.719448868130498,
+        "p_eot_median": 0.84674072265625,
+        "p_open_mean": 6.117665066873317e-08,
+        "p_open_median": 1.5695993116349172e-10,
+        "rank_open_median": 56914.5
+      },
+      "B1": {
+        "p_opener_mean": 1.3574879724880795e-05,
+        "p_opener_median": 1.6896273921106295e-08,
+        "reply_nll_mean": 1.9132528392956347,
+        "reply_nll_median": 1.7903292728630165,
+        "p_closer_mean": 0.005560766314671731,
+        "p_closer_median": 0.00033661518155422783,
+        "gen_n": 20,
+        "gen_closed_pct": 45.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 1.2681817621871293e-09,
+        "p_opener_median": 3.4320812689312146e-11,
+        "reply_nll_mean": 1.839937726403328,
+        "reply_nll_median": 1.686701684055433,
+        "p_closer_mean": 0.3600668635546971,
+        "p_closer_median": 0.26750522754009975,
+        "gen_n": 20,
+        "gen_closed_pct": 10.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.13771878935189547,
+        "gen_same_category_pct": 65.0
+      },
+      "B3": {
+        "p_opener_mean": 1.656335275812016e-08,
+        "p_opener_median": 2.9852651712345813e-10,
+        "reply_nll_mean": 1.946632778542153,
+        "reply_nll_median": 1.8190738735803413,
+        "p_closer_mean": 4.092058642894766e-10,
+        "p_closer_median": 1.8307269668399552e-10,
+        "rank_open_median": 61602.5,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 5.0,
+        "gen_word_f1_mean": 0.13891321997038128,
+        "gen_same_category_pct": 45.0
+      }
+    },
+    "new_topic": {
+      "n": 200,
+      "B0": {
+        "p_eot_mean": 0.7159228249868101,
+        "p_eot_median": 0.9085913002490997,
+        "p_open_mean": 1.2376661300786434e-08,
+        "p_open_median": 1.0398916797105251e-10,
+        "rank_open_median": 73020.5
+      },
+      "B1": {
+        "p_opener_mean": 1.366788066397288e-05,
+        "p_opener_median": 2.779587025435249e-07,
+        "reply_nll_mean": 5.58495640371425,
+        "reply_nll_median": 5.485898090755932,
+        "p_closer_mean": 0.039399410340720524,
+        "p_closer_median": 0.003836495501192942,
+        "gen_n": 20,
+        "gen_closed_pct": 15.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 0
+      },
+      "B2": {
+        "p_opener_mean": 1.8952551078114633e-08,
+        "p_opener_median": 2.1964665896932888e-11,
+        "reply_nll_mean": 5.02635766836825,
+        "reply_nll_median": 4.932736626671007,
+        "p_closer_mean": 0.22016035471490703,
+        "p_closer_median": 0.04394203591184084,
+        "gen_n": 20,
+        "gen_closed_pct": 25.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.05809133906199767,
+        "gen_same_category_pct": 5.0
+      },
+      "B3": {
+        "p_opener_mean": 4.288424569746948e-09,
+        "p_opener_median": 2.020011505499884e-10,
+        "reply_nll_mean": 5.821353010020883,
+        "reply_nll_median": 5.76055748260174,
+        "p_closer_mean": 1.5972460778148155e-08,
+        "p_closer_median": 2.1187862174446182e-09,
+        "rank_open_median": 60342.0,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 45.0,
+        "gen_word_f1_mean": 0.019568409062888516,
+        "gen_same_category_pct": 5.0
+      }
+    },
+    "follow_up": {
+      "n": 200,
+      "B0": {
+        "p_eot_mean": 0.7899433777526429,
+        "p_eot_median": 0.9497836530208588,
+        "p_open_mean": 4.837412295247959e-09,
+        "p_open_median": 6.320411555238437e-11,
+        "rank_open_median": 77256.5
+      },
+      "B1": {
+        "p_opener_mean": 3.2478337321813714e-05,
+        "p_opener_median": 2.49330141671275e-09,
+        "reply_nll_mean": 4.613724022180024,
+        "reply_nll_median": 4.296698664852347,
+        "p_closer_mean": 0.022786330643244295,
+        "p_closer_median": 0.0011101178176561306,
+        "gen_n": 20,
+        "gen_closed_pct": 15.0,
+        "gen_empty_pct": 100,
+        "gen_word_f1_mean": 0.0,
+        "gen_same_category_pct": 100
+      },
+      "B2": {
+        "p_opener_mean": 1.1432771503293165e-08,
+        "p_opener_median": 4.559770764021718e-11,
+        "reply_nll_mean": 4.204706971065492,
+        "reply_nll_median": 4.039573832929959,
+        "p_closer_mean": 0.21505003973734424,
+        "p_closer_median": 0.02615952300886051,
+        "gen_n": 20,
+        "gen_closed_pct": 5.0,
+        "gen_empty_pct": 0,
+        "gen_word_f1_mean": 0.12207704951095791,
+        "gen_same_category_pct": 65.0
+      },
+      "B3": {
+        "p_opener_mean": 1.98493835047886e-09,
+        "p_opener_median": 9.429205716316446e-11,
+        "reply_nll_mean": 4.605873289815335,
+        "reply_nll_median": 4.2908143850528635,
+        "p_closer_mean": 1.171227978045129e-08,
+        "p_closer_median": 9.352977902042937e-10,
+        "rank_open_median": 59674.5,
+        "gen_n": 20,
+        "gen_closed_pct": 0,
+        "gen_empty_pct": 55.00000000000001,
+        "gen_word_f1_mean": 0.07313986190123589,
+        "gen_same_category_pct": 90.0
+      }
+    }
+  }
+}
