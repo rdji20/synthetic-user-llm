@@ -4,10 +4,14 @@ How to run training on a rented cloud GPU. First use: the full 1B run, which als
 The scripts in `scripts/remote/` work on any Linux GPU machine reachable by SSH; RunPod is the default
 (prepaid credit), Lambda works the same way.
 
-## Cost (1B run)
+## Cost
 
-Roughly 1 hour on an A10/A100-class GPU plus ~20 min setup, i.e. a few dollars. Check current prices
-on the provider's site. **A machine costs money until it is stopped/terminated**, whether or not anything
+- **1B run:** ~1 hour of training on an A40 ($0.59/h).
+- **8B run (2026-12-07):** `run_8b.sh` on an A40: 6.4 h training + ~45 min of evaluations ≈ 7.3 h ≈ $4.30.
+  The pod also sat idle 8.8 h (~$5.20) waiting for the Hugging Face login: **have the Hugging Face login
+  ready before creating the pod** (see Each run, step 4), and stop the pod if anything blocks the run.
+
+Check current prices on the provider's site. **A machine costs money until it is stopped/terminated**, whether or not anything
 runs. On RunPod, prepaid credit caps the damage: when it runs out, the pod stops.
 
 ## One-time setup (you)
@@ -43,6 +47,8 @@ runs. On RunPod, prepaid credit caps the damage: when it runs out, the pod stops
    ssh -i ~/.ssh/id_ed25519_gpu -p <port> root@<ip>
    /workspace/synthetic-user-llm/.venv/bin/hf auth login
    ```
+   `hf auth login` opens a menu: **Log in with your browser** (default) prints a link to approve in your
+   browser. To paste a token instead without the menu: `ssh -t ... bash /workspace/synthetic-user-llm/scripts/remote/hf_login.sh`.
 5. **Train + evaluate (in the background, survives a dropped connection):**
    ```bash
    cd /workspace/synthetic-user-llm && nohup bash scripts/remote/run_1b.sh > run_1b.log 2>&1 &
@@ -50,6 +56,8 @@ runs. On RunPod, prepaid credit caps the damage: when it runs out, the pod stops
    ```
    `run_1b.sh`: smoke test (8 steps) → full 1B training (`src/train.py`) → E1 evaluation on the balanced test
    subset (`evaluation/baselines.py --conditions E1`).
+   8B: `run_8b.sh` (same pattern, log `run_8b.log`): smoke test → 8B training → baselines B0–B3 → E1 greedy + 5 samples
+   with B4 → kept guesses. Every 8B evaluation runs on the GPU because the 8B does not fit the Mac.
 6. **Bring results back (Mac):**
    ```bash
    scripts/remote/sync.sh down root@<ip> <port>

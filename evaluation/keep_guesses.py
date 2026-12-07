@@ -178,6 +178,7 @@ def summarize(results):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=config.MODELS["dev"])
     ap.add_argument("--data", default=str(ROOT / "data/processed/dev/test.jsonl"))
     ap.add_argument("--rows", default=str(ROOT / "checkpoints/1b-full/rows.pt"))
     ap.add_argument("--out", default=str(ROOT / "results/keep_guesses_1b"))
@@ -189,9 +190,9 @@ def main():
     convs, eligible = pick_conversations(args.data, args.n, args.max_tokens, args.seed)
     print(f"{eligible} eligible test conversations, using {len(convs)}", flush=True)
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-    tok = build_tokenizer(config.MODELS["dev"])
+    tok = build_tokenizer(args.model)
     enc = Encoder(tok)
-    model = AutoModelForCausalLM.from_pretrained(config.MODELS["dev"], dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16)
     set_rows(model, torch.load(args.rows))
     model = model.to(device).eval()
 
@@ -207,7 +208,7 @@ def main():
             f.flush()
             print(f"{i}/{len(convs)}  {time.time() - t0:.0f}s", flush=True)
 
-    summary = {"model": config.MODELS["dev"], "rows": args.rows, "data": args.data, "n": len(results),
+    summary = {"model": args.model, "rows": args.rows, "data": args.data, "n": len(results),
                "eligible": eligible, "seconds": round(time.time() - t0), **summarize(results)}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary["positions_2_to_4"], indent=2))

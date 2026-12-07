@@ -37,16 +37,17 @@ GREY, BLUE, GREEN, BOLD, END = "\033[90m", "\033[94m", "\033[92m", "\033[1m", "\
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=config.MODELS["dev"])
     ap.add_argument("--rows", default=str(ROOT / "checkpoints/1b-full/rows.pt"))
     ap.add_argument("--samples", type=int, default=3, help="extra sampled guesses to show (0 = none)")
     ap.add_argument("--max-answer", type=int, default=700, help="max tokens for the assistant's answer")
     args = ap.parse_args()
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
-    print(f"{GREY}loading Llama 3.2 1B + trained tag rows ({args.rows}) on {device}...{END}")
-    tok = build_tokenizer(config.MODELS["dev"])
+    print(f"{GREY}loading {args.model} + trained tag rows ({args.rows}) on {device}...{END}")
+    tok = build_tokenizer(args.model)
     enc = Encoder(tok)
-    model = AutoModelForCausalLM.from_pretrained(config.MODELS["dev"], dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16)
     set_rows(model, torch.load(args.rows))
     model = model.to(device).eval()
     print(f"{GREY}ready. Type a message. 'reset' = new conversation, 'quit' = exit.{END}\n")
