@@ -32,6 +32,11 @@ runs. On RunPod, prepaid credit caps the damage: when it runs out, the pod stops
    - RunPod: Deploy a GPU Pod → 1× A40 / L40S / A100 / RTX 4090 class GPU, template **Runpod PyTorch**,
      ~30 GB volume disk at `/workspace`, and enable **SSH over exposed TCP** (public IP). The pod's
      *Connect* panel shows `ssh root@<ip> -p <port>`.
+   - **If every order is refused as "no instances available"** while the stock list shows the GPU in stock
+     (2026-12-10: 7 refusals across A40, 4090, A5000, A100), drop the template and the volume disk: order the
+     image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` directly, with SSH (22/tcp) and a 60 GB container
+     disk and no `/workspace` volume. That order went through at once. Run `mkdir -p /workspace` on the pod
+     before `sync.sh up`. `sync.sh` skips `checkpoints/` and `results/`, so copy needed rows and guesses with `scp`.
    - Lambda: 1× A10 or A100, your SSH key; user `ubuntu`, port 22.
 2. **Copy the project up (Mac):**
    ```bash
