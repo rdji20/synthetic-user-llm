@@ -110,6 +110,6 @@ Not rated yet.
 ## Limits
 
 - 140 examples, 20 per category; human ratings on 50 only.
-- Blinding is imperfect: the copy baseline is recognizable (it repeats the previous message, which the sheet shows), and the original model's predictions sometimes contain raw chat-format text (e.g. "assistant<|end_header_id|>").
+- Blinding is imperfect: the copy baseline is recognizable (it repeats the previous message, which the sheet shows), and the original model often writes an assistant-style answer instead of a user message. Its chat-format markers (e.g. "assistant<|end_header_id|>", in 28 of its predictions) are removed from the sheet so they do not give it away; the words are shown unchanged.
 - BERTScore's rescaling baseline and model are the library defaults; other choices could shift the numbers, not obviously the ranking.
 - Greedy predictions only (no sampled ones).

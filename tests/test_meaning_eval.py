@@ -47,3 +47,9 @@ def test_summary_pairs():
     assert s["mean"]["E1_8b"] == 2
     assert s["paired"]["E1_8b_minus_B4"]["mean"] == 0
     assert s["paired"]["E1_8b_minus_E1_1b"]["mean"] == 1
+
+
+def test_rater_text_hides_chat_format_markers():
+    raw = "assistant<|end_header_id|>\n\nI apologize.\n\n<|start_header_id|>user<|end_header_id|>\n\nok thanks"
+    assert me.for_rater(raw) == "I apologize.\n\nok thanks"
+    assert me.for_rater("  plain text  ") == "plain text"

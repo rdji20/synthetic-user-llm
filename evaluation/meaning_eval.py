@@ -30,6 +30,7 @@ import argparse
 import html
 import json
 import random
+import re
 import sys
 from pathlib import Path
 from statistics import mean
@@ -122,6 +123,17 @@ def bertscore(rows: list[dict]) -> None:
                 s["bertscore_f1"] = floor
 
 
+_HEADER = re.compile(r"(?:<\|start_header_id\|>)*\s*(?:system|user|assistant)?\s*<\|end_header_id\|>")
+_SPECIAL = re.compile(r"<\|[a-z_]+\|>")
+
+
+def for_rater(text: str) -> str:
+    """Text as shown to the rater: chat-format markers (e.g. "assistant<|end_header_id|>"), which only the
+    original model writes and which would reveal the method, are removed; the words are left as they are."""
+    text = _SPECIAL.sub("", _HEADER.sub("\n", text))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def sheet(rows: list[dict], out: Path, n: int, seed: int) -> None:
     """Blinded rating sheet: per example, the unique predicted texts of RATED methods in random order."""
     rng = random.Random(seed)
@@ -130,7 +142,7 @@ def sheet(rows: list[dict], out: Path, n: int, seed: int) -> None:
     for k, r in enumerate(chosen):
         texts = {}
         for m in RATED:
-            texts.setdefault(r["predictions"][m].strip(), []).append(m)
+            texts.setdefault(for_rater(r["predictions"][m]), []).append(m)
         options = list(texts.items())
         rng.shuffle(options)
         for j, (text, methods) in enumerate(options):
