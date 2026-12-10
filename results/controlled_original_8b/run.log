@@ -1,0 +1,2 @@
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:04<00:12,  4.22s/it]Fetching 4 files:  50%|█████     | 2/4 [00:10<00:10,  5.16s/it]Fetching 4 files:  75%|███████▌  | 3/4 [00:10<00:03,  3.11s/it]Fetching 4 files: 100%|██████████| 4/4 [00:12<00:00,  2.59s/it]Fetching 4 files: 100%|██████████| 4/4 [00:12<00:00,  3.13s/it]
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 9711.05it/s]

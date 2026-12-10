@@ -1,0 +1,80 @@
+{
+  "model": "meta-llama/Meta-Llama-3-8B-Instruct",
+  "condition": "B2",
+  "rows": null,
+  "scenarios": "/workspace/synthetic-user-llm/evaluation/scenarios/controlled_v1.json",
+  "samples": 5,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "seed": 0,
+  "seconds": 5,
+  "n_scenarios": 24,
+  "by_type": {
+    "expected": {
+      "surprise": 2.466837915170901,
+      "chance_per_token": 0.0848527468197754
+    },
+    "misunderstood": {
+      "surprise": 3.491990787596222,
+      "chance_per_token": 0.030440211814202513
+    },
+    "topic_change": {
+      "surprise": 3.973597262393384,
+      "chance_per_token": 0.018805662411519194
+    },
+    "wrong_assumption": {
+      "surprise": 3.824212350050217,
+      "chance_per_token": 0.02183562759046669
+    }
+  },
+  "pairs": {
+    "misunderstood_minus_topic_change": {
+      "surprise": {
+        "mean": -0.48160647479716207,
+        "ci95": [
+          -0.8056112974446453,
+          -0.15607076659934568
+        ],
+        "n": 24,
+        "n_positive": 4,
+        "n_negative": 20
+      }
+    },
+    "misunderstood_minus_expected": {
+      "surprise": {
+        "mean": 1.0251528724253212,
+        "ci95": [
+          0.5553361968715165,
+          1.4662777642849059
+        ],
+        "n": 24,
+        "n_positive": 21,
+        "n_negative": 3
+      }
+    },
+    "topic_change_minus_expected": {
+      "surprise": {
+        "mean": 1.5067593472224834,
+        "ci95": [
+          1.1624906804446926,
+          1.8428868200187238
+        ],
+        "n": 24,
+        "n_positive": 23,
+        "n_negative": 1
+      }
+    },
+    "wrong_assumption_minus_expected": {
+      "surprise": {
+        "mean": 1.3573744348793162,
+        "ci95": [
+          0.8461522429896302,
+          1.8781058688165242
+        ],
+        "n": 24,
+        "n_positive": 19,
+        "n_negative": 5
+      }
+    }
+  }
+}

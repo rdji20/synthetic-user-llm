@@ -1,0 +1,51 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 8601.28it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+10/139  48s
+20/139  89s
+30/139  130s
+40/139  181s
+50/139  225s
+60/139  257s
+70/139  290s
+80/139  333s
+90/139  374s
+100/139  429s
+110/139  480s
+120/139  521s
+130/139  575s
+{
+  "all": {
+    "n": 139,
+    "S_actual": 2.597438440946794,
+    "S_prediction": 0.5168026047901505,
+    "delta_mean": 2.0806358361566435,
+    "delta_median": 1.7422311902046204,
+    "delta_ci95": [
+      1.773634636690832,
+      2.40589827004505
+    ],
+    "delta_positive_pct": 84.17266187050359,
+    "S_samples": 1.7594924821017244,
+    "delta_sampled_mean": 0.8379459588450696,
+    "delta_sampled_median": 0.5652251529208994,
+    "delta_sampled_ci95": [
+      0.5479333819820271,
+      1.1460999674438046
+    ],
+    "delta_sampled_positive_pct": 64.74820143884892
+  },
+  "spearman": {
+    "delta_vs_S_actual": 0.9608689140979048,
+    "S_prediction_vs_S_actual": 0.17114258903436258,
+    "delta_vs_word_f1": -0.5620423765862743,
+    "S_actual_vs_word_f1": -0.6147099726861359,
+    "S_prediction_vs_word_f1": -0.2294641708555213,
+    "delta_sampled_vs_S_actual": 0.9030072836141025,
+    "delta_sampled_vs_word_f1": -0.5061634352175625
+  },
+  "checks": {
+    "regenerated_same_guess_pct": 100,
+    "max_abs_diff_S_actual_vs_saved_reply_nll": 0.0,
+    "mean_abs_diff_S_prediction_exact_vs_reencoded": 0.002500843866478572
+  }
+}

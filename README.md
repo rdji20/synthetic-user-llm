@@ -105,6 +105,14 @@ scores higher (0.363). Details: [docs/trained_tags_8b.md](docs/trained_tags_8b.m
 Old guesses are dropped from the context of later turns: keeping them makes the model repeat its own
 first guess (83% of later guesses on the 1B) and lowers guess quality, more so on the 8B. Details: [docs/kept_guesses.md](docs/kept_guesses.md).
 
+Experiment 5 (started): 24 designed conversations where we know whether the assistant misunderstood. On the
+1B, how surprised the model is by the real reply flags that something unexpected happened, but does not tell a
+misunderstanding apart from a harmless change of topic; its written guesses mostly repeat the request, so the
+gap between guess and reply carries almost no information. On the 8B, the misunderstanding is *less* surprising
+than the harmless topic change (22 of 24 conversations). The original, untrained models already show the
+same separations, so this signal comes mostly from the language model, not from our tokens. Details:
+[docs/controlled_scenarios.md](docs/controlled_scenarios.md).
+
 ## Reproducing the 1B results
 
 Every 1B number in the docs comes from these commands, run from the project root after Setup. Dataset revision

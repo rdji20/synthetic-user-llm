@@ -1,0 +1,1057 @@
+{
+ "1.1": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "1.2": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-4",
+  "methods": [
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "1.3": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "2.1": {
+  "example_id": "3c1850e9d652c114363d6a8fb79158f4-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "2.2": {
+  "example_id": "3c1850e9d652c114363d6a8fb79158f4-6",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "2.3": {
+  "example_id": "3c1850e9d652c114363d6a8fb79158f4-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "3.1": {
+  "example_id": "03dd98cdf53ca88bff5976a9172404c3-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "3.2": {
+  "example_id": "03dd98cdf53ca88bff5976a9172404c3-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "3.3": {
+  "example_id": "03dd98cdf53ca88bff5976a9172404c3-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "3.4": {
+  "example_id": "03dd98cdf53ca88bff5976a9172404c3-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "4.1": {
+  "example_id": "18de36467bb72195f6fb4a7a9479ae3f-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "4.2": {
+  "example_id": "18de36467bb72195f6fb4a7a9479ae3f-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "4.3": {
+  "example_id": "18de36467bb72195f6fb4a7a9479ae3f-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "4.4": {
+  "example_id": "18de36467bb72195f6fb4a7a9479ae3f-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "5.1": {
+  "example_id": "6a544682009fbe8faf0bc260509db312-6",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B2_8b",
+   "B4"
+  ]
+ },
+ "6.1": {
+  "example_id": "6398bee22eb73e9a2ff3ead0b0da1106-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "6.2": {
+  "example_id": "6398bee22eb73e9a2ff3ead0b0da1106-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "6.3": {
+  "example_id": "6398bee22eb73e9a2ff3ead0b0da1106-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "6.4": {
+  "example_id": "6398bee22eb73e9a2ff3ead0b0da1106-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "7.1": {
+  "example_id": "39f5b31b067e2f8c7f4a20c7125e706a-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "7.2": {
+  "example_id": "39f5b31b067e2f8c7f4a20c7125e706a-2",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "8.1": {
+  "example_id": "1d597313ec0bb997b5b7103b35bfe078-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "8.2": {
+  "example_id": "1d597313ec0bb997b5b7103b35bfe078-4",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "9.1": {
+  "example_id": "5c092c1db86dd069d0bacde9d01745d9-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "9.2": {
+  "example_id": "5c092c1db86dd069d0bacde9d01745d9-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "9.3": {
+  "example_id": "5c092c1db86dd069d0bacde9d01745d9-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "9.4": {
+  "example_id": "5c092c1db86dd069d0bacde9d01745d9-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "10.1": {
+  "example_id": "29d166db3f3bc98f5e5d36b831be9270-6",
+  "methods": [
+   "E1_1b",
+   "B2_8b"
+  ]
+ },
+ "10.2": {
+  "example_id": "29d166db3f3bc98f5e5d36b831be9270-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "10.3": {
+  "example_id": "29d166db3f3bc98f5e5d36b831be9270-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "11.1": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "11.2": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "11.3": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "11.4": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "12.1": {
+  "example_id": "0c6f8c1098485158618d680821d66388-8",
+  "methods": [
+   "B4"
+  ]
+ },
+ "12.2": {
+  "example_id": "0c6f8c1098485158618d680821d66388-8",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "12.3": {
+  "example_id": "0c6f8c1098485158618d680821d66388-8",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "12.4": {
+  "example_id": "0c6f8c1098485158618d680821d66388-8",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "13.1": {
+  "example_id": "1ca2a04db2b9216a680de5f7336df70d-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "13.2": {
+  "example_id": "1ca2a04db2b9216a680de5f7336df70d-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "13.3": {
+  "example_id": "1ca2a04db2b9216a680de5f7336df70d-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "13.4": {
+  "example_id": "1ca2a04db2b9216a680de5f7336df70d-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "14.1": {
+  "example_id": "0830d58bef475f8db8c535db625890e2-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "14.2": {
+  "example_id": "0830d58bef475f8db8c535db625890e2-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "14.3": {
+  "example_id": "0830d58bef475f8db8c535db625890e2-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "14.4": {
+  "example_id": "0830d58bef475f8db8c535db625890e2-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "15.1": {
+  "example_id": "2ecab20c7ab73595290fe9655e9d2328-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "15.2": {
+  "example_id": "2ecab20c7ab73595290fe9655e9d2328-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "15.3": {
+  "example_id": "2ecab20c7ab73595290fe9655e9d2328-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "15.4": {
+  "example_id": "2ecab20c7ab73595290fe9655e9d2328-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "16.1": {
+  "example_id": "05b7240abe9b40581f304620a7761362-10",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "16.2": {
+  "example_id": "05b7240abe9b40581f304620a7761362-10",
+  "methods": [
+   "B4"
+  ]
+ },
+ "16.3": {
+  "example_id": "05b7240abe9b40581f304620a7761362-10",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "16.4": {
+  "example_id": "05b7240abe9b40581f304620a7761362-10",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "17.1": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-8",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "17.2": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-8",
+  "methods": [
+   "B4"
+  ]
+ },
+ "17.3": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-8",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "17.4": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-8",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "18.1": {
+  "example_id": "386cd47cf31d4b2902a3be3ae0437be2-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "18.2": {
+  "example_id": "386cd47cf31d4b2902a3be3ae0437be2-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "18.3": {
+  "example_id": "386cd47cf31d4b2902a3be3ae0437be2-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "18.4": {
+  "example_id": "386cd47cf31d4b2902a3be3ae0437be2-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "19.1": {
+  "example_id": "0c6f8c1098485158618d680821d66388-34",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "19.2": {
+  "example_id": "0c6f8c1098485158618d680821d66388-34",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "20.1": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-14",
+  "methods": [
+   "B4"
+  ]
+ },
+ "20.2": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-14",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "20.3": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-14",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "20.4": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-14",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "21.1": {
+  "example_id": "1a4e43cb9019e985b4c113150149dc3e-6",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "21.2": {
+  "example_id": "1a4e43cb9019e985b4c113150149dc3e-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "21.3": {
+  "example_id": "1a4e43cb9019e985b4c113150149dc3e-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "22.1": {
+  "example_id": "293e50351dd65d5ce64c02de93135b99-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "22.2": {
+  "example_id": "293e50351dd65d5ce64c02de93135b99-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "22.3": {
+  "example_id": "293e50351dd65d5ce64c02de93135b99-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "22.4": {
+  "example_id": "293e50351dd65d5ce64c02de93135b99-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "23.1": {
+  "example_id": "73a99e7fb5880d4df72f58183cf961ca-10",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "23.2": {
+  "example_id": "73a99e7fb5880d4df72f58183cf961ca-10",
+  "methods": [
+   "B4"
+  ]
+ },
+ "23.3": {
+  "example_id": "73a99e7fb5880d4df72f58183cf961ca-10",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "23.4": {
+  "example_id": "73a99e7fb5880d4df72f58183cf961ca-10",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "24.1": {
+  "example_id": "6fd8c66e737d2250ae4da892e29440b5-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "24.2": {
+  "example_id": "6fd8c66e737d2250ae4da892e29440b5-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "24.3": {
+  "example_id": "6fd8c66e737d2250ae4da892e29440b5-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "24.4": {
+  "example_id": "6fd8c66e737d2250ae4da892e29440b5-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "25.1": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-10",
+  "methods": [
+   "B4"
+  ]
+ },
+ "25.2": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-10",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "25.3": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-10",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "25.4": {
+  "example_id": "50cda5e0945af021d8541d25a1ad5d7b-10",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "26.1": {
+  "example_id": "08b072e4af1b4e5352d655ff66186dff-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "26.2": {
+  "example_id": "08b072e4af1b4e5352d655ff66186dff-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "26.3": {
+  "example_id": "08b072e4af1b4e5352d655ff66186dff-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "26.4": {
+  "example_id": "08b072e4af1b4e5352d655ff66186dff-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "27.1": {
+  "example_id": "0c7ab54ee46fad7314abebc03877e9e2-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "27.2": {
+  "example_id": "0c7ab54ee46fad7314abebc03877e9e2-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "27.3": {
+  "example_id": "0c7ab54ee46fad7314abebc03877e9e2-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "27.4": {
+  "example_id": "0c7ab54ee46fad7314abebc03877e9e2-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "28.1": {
+  "example_id": "7694ebe93018d0ce97aa38e744efbaa3-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "28.2": {
+  "example_id": "7694ebe93018d0ce97aa38e744efbaa3-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "28.3": {
+  "example_id": "7694ebe93018d0ce97aa38e744efbaa3-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "28.4": {
+  "example_id": "7694ebe93018d0ce97aa38e744efbaa3-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "29.1": {
+  "example_id": "2bc154841a6df17b8a42eb625f63860c-12",
+  "methods": [
+   "B4"
+  ]
+ },
+ "29.2": {
+  "example_id": "2bc154841a6df17b8a42eb625f63860c-12",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "29.3": {
+  "example_id": "2bc154841a6df17b8a42eb625f63860c-12",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "29.4": {
+  "example_id": "2bc154841a6df17b8a42eb625f63860c-12",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "30.1": {
+  "example_id": "036490749087b2d32ec881653c1f68de-22",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "30.2": {
+  "example_id": "036490749087b2d32ec881653c1f68de-22",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "30.3": {
+  "example_id": "036490749087b2d32ec881653c1f68de-22",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "30.4": {
+  "example_id": "036490749087b2d32ec881653c1f68de-22",
+  "methods": [
+   "B4"
+  ]
+ },
+ "31.1": {
+  "example_id": "3c1850e9d652c114363d6a8fb79158f4-8",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B2_8b",
+   "B4"
+  ]
+ },
+ "32.1": {
+  "example_id": "20f105e677c44502b9dfbfbe768c1b1c-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "32.2": {
+  "example_id": "20f105e677c44502b9dfbfbe768c1b1c-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "32.3": {
+  "example_id": "20f105e677c44502b9dfbfbe768c1b1c-2",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "33.1": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-12",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "33.2": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-12",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "33.3": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-12",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "34.1": {
+  "example_id": "15df9a40936b01256ad0cfc0aac6961d-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "34.2": {
+  "example_id": "15df9a40936b01256ad0cfc0aac6961d-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "34.3": {
+  "example_id": "15df9a40936b01256ad0cfc0aac6961d-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "34.4": {
+  "example_id": "15df9a40936b01256ad0cfc0aac6961d-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "35.1": {
+  "example_id": "1aea602882e89d9b62548a8dcc436e35-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "35.2": {
+  "example_id": "1aea602882e89d9b62548a8dcc436e35-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "35.3": {
+  "example_id": "1aea602882e89d9b62548a8dcc436e35-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "35.4": {
+  "example_id": "1aea602882e89d9b62548a8dcc436e35-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "36.1": {
+  "example_id": "48f71f0adb58d7e7c86c74156a97a491-4",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "36.2": {
+  "example_id": "48f71f0adb58d7e7c86c74156a97a491-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "37.1": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-8",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "37.2": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-8",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "37.3": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-8",
+  "methods": [
+   "B4"
+  ]
+ },
+ "37.4": {
+  "example_id": "0f6ccbb5826a1f7486535d43bb217bdb-8",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "38.1": {
+  "example_id": "6a544682009fbe8faf0bc260509db312-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "38.2": {
+  "example_id": "6a544682009fbe8faf0bc260509db312-4",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "39.1": {
+  "example_id": "0d43845f0cfc7bdd27e674c8c3118bf7-8",
+  "methods": [
+   "B4"
+  ]
+ },
+ "39.2": {
+  "example_id": "0d43845f0cfc7bdd27e674c8c3118bf7-8",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "39.3": {
+  "example_id": "0d43845f0cfc7bdd27e674c8c3118bf7-8",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "39.4": {
+  "example_id": "0d43845f0cfc7bdd27e674c8c3118bf7-8",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "40.1": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "40.2": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "40.3": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "40.4": {
+  "example_id": "1d64693183205c8c1aef72da81d6185e-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "41.1": {
+  "example_id": "1df33d9f67057e5a44e093fb9efb69f8-16",
+  "methods": [
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "41.2": {
+  "example_id": "1df33d9f67057e5a44e093fb9efb69f8-16",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "41.3": {
+  "example_id": "1df33d9f67057e5a44e093fb9efb69f8-16",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "42.1": {
+  "example_id": "0c6f8c1098485158618d680821d66388-18",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "42.2": {
+  "example_id": "0c6f8c1098485158618d680821d66388-18",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "42.3": {
+  "example_id": "0c6f8c1098485158618d680821d66388-18",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "42.4": {
+  "example_id": "0c6f8c1098485158618d680821d66388-18",
+  "methods": [
+   "B4"
+  ]
+ },
+ "43.1": {
+  "example_id": "1ac4b5a63dda3a774ff4dc6f1115faa4-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "43.2": {
+  "example_id": "1ac4b5a63dda3a774ff4dc6f1115faa4-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "43.3": {
+  "example_id": "1ac4b5a63dda3a774ff4dc6f1115faa4-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "43.4": {
+  "example_id": "1ac4b5a63dda3a774ff4dc6f1115faa4-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "44.1": {
+  "example_id": "166492a11aaee7d99c3f8ebfd620fd90-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "44.2": {
+  "example_id": "166492a11aaee7d99c3f8ebfd620fd90-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "44.3": {
+  "example_id": "166492a11aaee7d99c3f8ebfd620fd90-2",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "45.1": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-6",
+  "methods": [
+   "B4"
+  ]
+ },
+ "45.2": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-6",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "45.3": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-6",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "45.4": {
+  "example_id": "146643f0b8e6a2fe858b6d01aa28eec8-6",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "46.1": {
+  "example_id": "7bd7d0748a70fc5e85bbd737fad62879-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "46.2": {
+  "example_id": "7bd7d0748a70fc5e85bbd737fad62879-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "46.3": {
+  "example_id": "7bd7d0748a70fc5e85bbd737fad62879-2",
+  "methods": [
+   "E1_1b",
+   "B4"
+  ]
+ },
+ "47.1": {
+  "example_id": "0c6f8c1098485158618d680821d66388-4",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "47.2": {
+  "example_id": "0c6f8c1098485158618d680821d66388-4",
+  "methods": [
+   "B4"
+  ]
+ },
+ "47.3": {
+  "example_id": "0c6f8c1098485158618d680821d66388-4",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "47.4": {
+  "example_id": "0c6f8c1098485158618d680821d66388-4",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "48.1": {
+  "example_id": "036490749087b2d32ec881653c1f68de-10",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "48.2": {
+  "example_id": "036490749087b2d32ec881653c1f68de-10",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "49.1": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-2",
+  "methods": [
+   "E1_1b"
+  ]
+ },
+ "49.2": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-2",
+  "methods": [
+   "B2_8b"
+  ]
+ },
+ "49.3": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-2",
+  "methods": [
+   "B4"
+  ]
+ },
+ "49.4": {
+  "example_id": "2f484af906d101bbfa1ce9cf71dce00d-2",
+  "methods": [
+   "E1_8b"
+  ]
+ },
+ "50.1": {
+  "example_id": "0019e557b59efb271fb3c3541f913a29-4",
+  "methods": [
+   "E1_1b",
+   "E1_8b",
+   "B4"
+  ]
+ },
+ "50.2": {
+  "example_id": "0019e557b59efb271fb3c3541f913a29-4",
+  "methods": [
+   "B2_8b"
+  ]
+ }
+}

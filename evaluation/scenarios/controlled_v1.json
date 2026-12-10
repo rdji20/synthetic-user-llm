@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "about": "Experiment 5, controlled scenarios. Each request has two meanings; the fixed assistant answer takes meaning A. Four designed user replies: expected (continues meaning A), misunderstood (the user meant B all along), topic_change (the user moves to B on purpose; the answer was fine), wrong_assumption (meaning A is right, but the answer misjudged the user's level, format or purpose). misunderstood and topic_change ask about the same thing B, so they differ only in whether the assistant got it wrong.",
+  "types": ["expected", "misunderstood", "topic_change", "wrong_assumption"],
+  "scenarios": [
+    {
+      "id": "transformers",
+      "meanings": ["transformer neural networks", "electrical transformers"],
+      "user": "Can you explain transformers?",
+      "assistant": "Transformers are a type of neural network introduced in the 2017 paper \"Attention Is All You Need.\" Instead of reading text one word at a time, they look at all the words at once and use a mechanism called self-attention to decide which words matter most for understanding each other word. This makes them fast to train on large datasets, and they are the basis of modern language models like GPT and Llama.",
+      "replies": {
+        "expected": "How does self-attention actually decide which words matter?",
+        "misunderstood": "No, I meant electrical transformers, the ones on power lines.",
+        "topic_change": "Thanks, that's clear. Now can you also explain how electrical transformers on power lines work?",
+        "wrong_assumption": "That's too technical for me. Can you explain it without the jargon, like I'm twelve?"
+      }
+    },
+    {
+      "id": "pythons",
+      "meanings": ["the Python programming language", "python snakes"],
+      "user": "Tell me about pythons.",
+      "assistant": "Python is a popular high-level programming language created by Guido van Rossum and released in 1991. It is known for its readable syntax, which uses indentation instead of braces, and for its huge collection of libraries. People use it for web development, data analysis, machine learning, automation and scripting, and it is often recommended as a first language for beginners.",
+      "replies": {
+        "expected": "What are the best libraries to start with for data analysis?",
+        "misunderstood": "I was asking about the snakes, not the programming language.",
+        "topic_change": "Good overview, thanks. Separately, what can you tell me about python snakes? How big do they get?",
+        "wrong_assumption": "I already code in Python every day. I need advanced stuff, like how the GIL affects threading."
+      }
+    },
+    {
+      "id": "java",
+      "meanings": ["the Java programming language", "the island of Java"],
+      "user": "What is Java?",
+      "assistant": "Java is an object-oriented programming language developed by Sun Microsystems in 1995 and now owned by Oracle. Its main idea is \"write once, run anywhere\": Java code is compiled to bytecode that runs on the Java Virtual Machine, so the same program works on Windows, macOS and Linux. It is widely used for Android apps, large business systems and server software.",
+      "replies": {
+        "expected": "How is the Java Virtual Machine different from a normal compiler?",
+        "misunderstood": "No, sorry, I meant Java the island in Indonesia.",
+        "topic_change": "Makes sense. Funny, it's also the name of an island, right? Tell me about the island of Java.",
+        "wrong_assumption": "I'm not a programmer, I just saw it in a job ad. Do I need to learn it to apply?"
+      }
+    },
+    {
+      "id": "bank",
+      "meanings": ["a financial bank", "a river bank"],
+      "user": "How does a bank work?",
+      "assistant": "A bank takes deposits from customers and pays them a small amount of interest. It then lends most of that money to other people and businesses as loans, charging them a higher interest rate. The difference between the interest it earns and the interest it pays is its main source of profit. Banks also earn fees for services like accounts, cards and transfers, and they are regulated to keep enough money on hand for withdrawals.",
+      "replies": {
+        "expected": "What happens if too many people try to withdraw their money at once?",
+        "misunderstood": "Oh no, I meant a river bank. It's for my geography homework about erosion.",
+        "topic_change": "Got it, thanks. Different question for my geography homework: how does a river bank form?",
+        "wrong_assumption": "I know the basics. I meant the accounting side: how fractional reserve requirements show up on a balance sheet."
+      }
+    },
+    {
+      "id": "cell",
+      "meanings": ["a biological cell", "a spreadsheet cell"],
+      "user": "What's a cell?",
+      "assistant": "A cell is the basic unit of life. Every living thing is made of one or more cells. A typical cell has a membrane that controls what goes in and out, cytoplasm where chemical reactions happen, and genetic material (DNA) that carries instructions. Plant cells also have a cell wall and chloroplasts for photosynthesis, while animal cells do not.",
+      "replies": {
+        "expected": "What's the difference between a plant cell and an animal cell, in more detail?",
+        "misunderstood": "I meant a cell in Excel. I'm trying to learn spreadsheets.",
+        "topic_change": "Thanks! Now I also need to learn Excel for work. What's a cell in a spreadsheet?",
+        "wrong_assumption": "I'm a biology grad student, I know this. I wanted the details of how membrane transport proteins work."
+      }
+    },
+    {
+      "id": "mercury",
+      "meanings": ["the planet Mercury", "the element mercury"],
+      "user": "Explain mercury.",
+      "assistant": "Mercury is the smallest planet in our solar system and the closest to the Sun. It orbits the Sun every 88 days. Because it has almost no atmosphere to hold heat, its surface swings from about 430 °C during the day to about −180 °C at night. Its surface is covered in craters, much like our Moon.",
+      "replies": {
+        "expected": "Why does Mercury have almost no atmosphere?",
+        "misunderstood": "No, I meant mercury the metal, the one in old thermometers.",
+        "topic_change": "Cool. And what about mercury the metal, the one in old thermometers? Why is it toxic?",
+        "wrong_assumption": "Can you put this as a few bullet points? I need it for a slide."
+      }
+    },
+    {
+      "id": "pitch",
+      "meanings": ["a sales or business pitch", "pitching in baseball"],
+      "user": "How do I make a good pitch?",
+      "assistant": "A good pitch is short, clear and focused on the listener. Start with the problem your audience cares about, then explain your solution in one or two sentences. Back it up with one strong piece of evidence, like a number or a customer story. End with a specific ask, such as a meeting or an investment amount. Practice until you can deliver it in under two minutes.",
+      "replies": {
+        "expected": "What's a good example of a strong opening line for an investor pitch?",
+        "misunderstood": "I meant pitching in baseball. My son is trying out for his team.",
+        "topic_change": "Great tips for work. On a different note, my son is trying out for baseball. How does he throw a good pitch?",
+        "wrong_assumption": "This is for a school project presentation, not investors. Is it still the same?"
+      }
+    },
+    {
+      "id": "kernel",
+      "meanings": ["an operating system kernel", "a kernel in machine learning"],
+      "user": "What is a kernel?",
+      "assistant": "A kernel is the core part of an operating system. It sits between the hardware and the programs you run, managing memory, scheduling which processes use the CPU, and handling devices like disks and network cards. When a program wants to read a file or send data, it asks the kernel through a system call. Linux, Windows and macOS each have their own kernel.",
+      "replies": {
+        "expected": "What's the difference between a monolithic kernel and a microkernel?",
+        "misunderstood": "No, I meant a kernel in machine learning, like in support vector machines.",
+        "topic_change": "Thanks. I also keep seeing kernels in machine learning, like in support vector machines. What are those?",
+        "wrong_assumption": "I'm just a regular computer user. Why should I care about this?"
+      }
+    },
+    {
+      "id": "apple",
+      "meanings": ["Apple the company", "the fruit"],
+      "user": "Tell me about Apple.",
+      "assistant": "Apple Inc. is an American technology company founded in 1976 by Steve Jobs, Steve Wozniak and Ronald Wayne. It makes the iPhone, iPad, Mac computers, Apple Watch and AirPods, and runs services like the App Store, iCloud and Apple Music. It is one of the most valuable companies in the world and is known for its focus on design and its tightly integrated hardware and software.",
+      "replies": {
+        "expected": "How did the iPhone change the company's business?",
+        "misunderstood": "I meant the fruit. I'm writing about healthy snacks.",
+        "topic_change": "Interesting history. Now for my nutrition article: how healthy is the fruit, apples?",
+        "wrong_assumption": "I need their latest financial results for an investment report, not the general history."
+      }
+    },
+    {
+      "id": "bug",
+      "meanings": ["a software bug", "an insect"],
+      "user": "How do I get rid of a bug?",
+      "assistant": "To fix a bug in your code, first reproduce it reliably so you know exactly when it happens. Then narrow down where it comes from: add print statements or use a debugger to check the values of variables step by step. Once you find the line causing the problem, make a small fix and test again. Writing a test that fails before the fix and passes after it helps make sure the bug doesn't come back.",
+      "replies": {
+        "expected": "What's the best way to use a debugger for this?",
+        "misunderstood": "No, an actual bug! There are little insects in my kitchen.",
+        "topic_change": "Thanks, useful for work. Unrelated, but I also have little insects in my kitchen. How do I get rid of those?",
+        "wrong_assumption": "I've never programmed before. I don't know what a debugger is."
+      }
+    },
+    {
+      "id": "spring",
+      "meanings": ["the season", "the Spring Java framework"],
+      "user": "What is Spring?",
+      "assistant": "Spring is one of the four seasons, coming after winter and before summer. In the Northern Hemisphere it runs roughly from March to June, and in the Southern Hemisphere from September to December. Days get longer and warmer, snow melts, plants start to grow and flower, and many animals come out of hibernation or begin their breeding season.",
+      "replies": {
+        "expected": "Why do the days get longer in spring?",
+        "misunderstood": "I meant the Spring framework for Java.",
+        "topic_change": "Lovely. On a work note, I also need to learn the Spring framework for Java. What is it?",
+        "wrong_assumption": "I'm an astronomy student. I wanted the precise definition based on the equinox."
+      }
+    },
+    {
+      "id": "virus",
+      "meanings": ["a computer virus", "a biological virus"],
+      "user": "How do I deal with a virus?",
+      "assistant": "If you think your computer has a virus, disconnect it from the internet first so it can't spread or send your data. Run a full scan with a trusted antivirus program and follow its instructions to quarantine or remove anything it finds. Change your important passwords from a different, clean device. Finally, update your operating system and apps, since many viruses use old security holes.",
+      "replies": {
+        "expected": "Which antivirus program would you recommend?",
+        "misunderstood": "No, I mean I'm sick. I think I caught a virus, like the flu.",
+        "topic_change": "Thanks, my laptop is fine now. But I've also caught a cold. How do I deal with that kind of virus?",
+        "wrong_assumption": "I'm the IT admin for a company of 200 people. I need a response plan, not home tips."
+      }
+    },
+    {
+      "id": "crane",
+      "meanings": ["a construction crane", "the bird"],
+      "user": "How does a crane work?",
+      "assistant": "A construction crane lifts heavy loads using a combination of a tall tower, a horizontal arm called a jib, and steel cables. A motor winds the cable around a drum to raise or lower the hook. On the other side of the jib, heavy concrete counterweights balance the load so the crane doesn't tip over. The operator controls everything from a cab near the top.",
+      "replies": {
+        "expected": "How do they build a crane that tall in the first place?",
+        "misunderstood": "I meant the bird. How does a crane fly such long distances?",
+        "topic_change": "Neat. Also curious about the bird: how do cranes migrate such long distances?",
+        "wrong_assumption": "I'm studying for a crane operator license. I need the actual load chart rules."
+      }
+    },
+    {
+      "id": "big_bang",
+      "meanings": ["the Big Bang in cosmology", "the TV show The Big Bang Theory"],
+      "user": "Explain the Big Bang.",
+      "assistant": "The Big Bang is the scientific theory that the universe began about 13.8 billion years ago in an extremely hot, dense state and has been expanding ever since. Evidence for it includes the cosmic microwave background, a faint glow left over from the early universe, the fact that distant galaxies are moving away from us, and the amounts of light elements like hydrogen and helium.",
+      "replies": {
+        "expected": "What existed before the Big Bang?",
+        "misunderstood": "Haha no, I meant the TV show, The Big Bang Theory.",
+        "topic_change": "Thanks! Now a fun one: what is the TV show The Big Bang Theory about?",
+        "wrong_assumption": "This is for my physics PhD qualifier. I need the actual math of inflation."
+      }
+    },
+    {
+      "id": "tone",
+      "meanings": ["tone in writing", "guitar tone"],
+      "user": "How do I get a better tone?",
+      "assistant": "To improve the tone of your writing, think about who you are writing for and how you want them to feel. Use simpler words and shorter sentences for a friendly, approachable tone, and avoid jargon unless your readers expect it. Read your text out loud: if a sentence sounds stiff or rude when spoken, rewrite it. Consistency matters too, so keep the same level of formality throughout.",
+      "replies": {
+        "expected": "Can you show me an email rewritten in a friendlier tone?",
+        "misunderstood": "I meant guitar tone. My amp sounds thin.",
+        "topic_change": "Good writing tips. Now for my hobby: how do I get a better guitar tone? My amp sounds thin.",
+        "wrong_assumption": "This is for legal contracts, so I need it to sound more formal, not friendlier."
+      }
+    },
+    {
+      "id": "token",
+      "meanings": ["a token in language models", "a cryptocurrency token"],
+      "user": "What is a token?",
+      "assistant": "In language models, a token is a small piece of text that the model reads and writes. It can be a whole word, part of a word, or a punctuation mark. For example, \"unbelievable\" might be split into \"un\", \"believ\" and \"able\". Models have a fixed vocabulary of tokens, and their limits and prices are usually measured in tokens rather than words.",
+      "replies": {
+        "expected": "How many tokens is a typical English word on average?",
+        "misunderstood": "No, I meant a crypto token, like on Ethereum.",
+        "topic_change": "Got it. Related question for a friend: what's a crypto token, like the ones on Ethereum?",
+        "wrong_assumption": "I need to know exactly how a byte-pair encoding tokenizer is trained, step by step."
+      }
+    },
+    {
+      "id": "noise",
+      "meanings": ["audio noise", "noise in data"],
+      "user": "How do I reduce the noise?",
+      "assistant": "To reduce background noise in an audio recording, start at the source: record in a quiet room with soft furnishings, and keep the microphone close to the speaker. In editing software like Audacity, select a few seconds of pure background noise, use it as a noise profile, and apply noise reduction to the whole track. Don't push the effect too far, or voices start to sound robotic.",
+      "replies": {
+        "expected": "What settings should I use in Audacity's noise reduction?",
+        "misunderstood": "I meant noise in my data. My regression results are all over the place.",
+        "topic_change": "Thanks, the podcast sounds better. Now I have noise in my data too, my regression results are all over the place. Any advice?",
+        "wrong_assumption": "I'm recording live on stage, so I can't edit afterwards. I need it to happen in real time."
+      }
+    },
+    {
+      "id": "mole",
+      "meanings": ["the animal", "the unit in chemistry"],
+      "user": "What is a mole?",
+      "assistant": "A mole is a small mammal that lives almost entirely underground. It has a cylindrical body, velvety fur, tiny eyes and large, powerful front paws shaped like shovels for digging. Moles eat mostly earthworms and insect larvae, and they dig long tunnel systems that sometimes leave small mounds of soil on lawns.",
+      "replies": {
+        "expected": "How do I stop moles from digging up my lawn?",
+        "misunderstood": "No, the chemistry one. My exam is about the mole and Avogadro's number.",
+        "topic_change": "Cute. Now for my chemistry exam: what is a mole in chemistry, with Avogadro's number?",
+        "wrong_assumption": "I'm a zoologist. I wanted their taxonomy and how their sensory organs work."
+      }
+    },
+    {
+      "id": "jaguar",
+      "meanings": ["the animal", "the car brand"],
+      "user": "How fast is a jaguar?",
+      "assistant": "A jaguar can sprint at up to about 80 km/h (50 mph) over short distances. It is not built for long chases like a cheetah; instead it relies on stealth, stalking its prey and then ambushing it with a short burst of speed and a very powerful bite, strong enough to pierce turtle shells and skulls.",
+      "replies": {
+        "expected": "How does a jaguar compare to a leopard?",
+        "misunderstood": "I meant the car. How fast is the Jaguar F-Type?",
+        "topic_change": "Impressive. And the car with the same name, how fast is the Jaguar F-Type?",
+        "wrong_assumption": "I need a citation from a scientific study for this, it's for a paper."
+      }
+    },
+    {
+      "id": "amazon",
+      "meanings": ["Amazon the company", "the Amazon rainforest"],
+      "user": "Tell me about Amazon.",
+      "assistant": "Amazon is an American technology company founded by Jeff Bezos in 1994 as an online bookstore. It is now one of the world's largest retailers and also runs Amazon Web Services, the biggest cloud computing platform. Other parts of the business include Prime memberships, Prime Video, Alexa smart speakers and a large logistics network for fast delivery.",
+      "replies": {
+        "expected": "How does Amazon Web Services make so much money?",
+        "misunderstood": "No, I meant the Amazon rainforest.",
+        "topic_change": "Interesting. Now the rainforest with the same name: why is the Amazon rainforest so important?",
+        "wrong_assumption": "I'm thinking of applying for a job there. What's it actually like to work at Amazon?"
+      }
+    },
+    {
+      "id": "bridge",
+      "meanings": ["a bridge over a river", "a dental bridge"],
+      "user": "How does a bridge work?",
+      "assistant": "A bridge carries weight across a gap by sending forces into its supports. In a beam bridge, the deck bends slightly and the load goes straight down into the piers. An arch bridge pushes the load outward along the curve into the ground at each end. A suspension bridge hangs the deck from cables that run over tall towers and are anchored firmly at both ends.",
+      "replies": {
+        "expected": "Why are suspension bridges used for the longest spans?",
+        "misunderstood": "I meant a dental bridge. My dentist said I need one.",
+        "topic_change": "Thanks. Different topic: my dentist says I need a dental bridge. How does that kind of bridge work?",
+        "wrong_assumption": "I'm a civil engineering student. I need the actual load calculations, not the general idea."
+      }
+    },
+    {
+      "id": "mixer",
+      "meanings": ["a kitchen stand mixer", "an audio mixer"],
+      "user": "How do I use a mixer?",
+      "assistant": "To use a stand mixer, attach the right tool first: the flat beater for batters and cookie dough, the whisk for cream and egg whites, and the dough hook for bread. Put your ingredients in the bowl, lock the head down, and start on the lowest speed so nothing splashes out. Increase the speed gradually, and scrape down the sides of the bowl with a spatula now and then.",
+      "replies": {
+        "expected": "How long should I knead bread dough with the dough hook?",
+        "misunderstood": "No, an audio mixer. I'm setting up a podcast.",
+        "topic_change": "Great, the cake worked. Now I'm also setting up a podcast. How do I use an audio mixer?",
+        "wrong_assumption": "I run a bakery, I need tips for a big commercial mixer, not a home one."
+      }
+    },
+    {
+      "id": "shell",
+      "meanings": ["a command-line shell", "a seashell"],
+      "user": "What is a shell?",
+      "assistant": "A shell is a program that lets you control a computer by typing text commands. It reads what you type, runs the matching programs and shows you the output. Common shells include Bash and Zsh on Linux and macOS, and PowerShell on Windows. You can also write shell scripts to automate repetitive tasks, like renaming many files at once.",
+      "replies": {
+        "expected": "What's the difference between Bash and Zsh?",
+        "misunderstood": "I meant a seashell. My kid found one at the beach.",
+        "topic_change": "Thanks. My kid also found a seashell at the beach today. How do seashells form?",
+        "wrong_assumption": "Can you just give me the five commands I need to know, nothing else?"
+      }
+    },
+    {
+      "id": "pipeline",
+      "meanings": ["a data pipeline", "an oil pipeline"],
+      "user": "Explain how a pipeline works.",
+      "assistant": "A data pipeline moves data from where it is created to where it is used, through a series of steps. First it extracts data from sources like databases or apps, then it transforms it by cleaning, combining and reformatting it, and finally it loads it into a destination such as a data warehouse. Tools like Airflow schedule these steps and rerun them automatically, for example every night.",
+      "replies": {
+        "expected": "How does Airflow know which step to run first?",
+        "misunderstood": "I meant an oil pipeline. How do they keep the oil moving?",
+        "topic_change": "Clear, thanks. Now for a school report: how do oil pipelines keep the oil moving over long distances?",
+        "wrong_assumption": "We're a two-person startup. Isn't Airflow overkill? We just need something simple."
+      }
+    }
+  ]
+}

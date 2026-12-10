@@ -1,0 +1,171 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "rows": "checkpoints/1b-full/rows.pt",
+  "scenarios": "/Users/infa/Documents/Personal/PhD/synthetic-user-llm/evaluation/scenarios/controlled_v1.json",
+  "samples": 5,
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "seed": 0,
+  "seconds": 33,
+  "n_scenarios": 24,
+  "by_type": {
+    "expected": {
+      "surprise": 1.9346983724338171,
+      "discrepancy_greedy": 0.8034559144272767,
+      "discrepancy_sampled": 0.8711548369753594,
+      "chance_per_token": 0.14446783773470695
+    },
+    "misunderstood": {
+      "surprise": 3.2199782771012053,
+      "discrepancy_greedy": 0.7847376837701915,
+      "discrepancy_sampled": 0.8668454331522727,
+      "chance_per_token": 0.03995592620976799
+    },
+    "topic_change": {
+      "surprise": 3.3728785650816535,
+      "discrepancy_greedy": 0.7537458021577804,
+      "discrepancy_sampled": 0.8446427974358303,
+      "chance_per_token": 0.03429078687625405
+    },
+    "wrong_assumption": {
+      "surprise": 3.1467117600453585,
+      "discrepancy_greedy": 0.9018409420455457,
+      "discrepancy_sampled": 0.9099283126666222,
+      "chance_per_token": 0.04299326686666548
+    }
+  },
+  "pairs": {
+    "misunderstood_minus_topic_change": {
+      "surprise": {
+        "mean": -0.1529002879804481,
+        "ci95": [
+          -0.3860153108647619,
+          0.07369210402190841
+        ],
+        "n": 24,
+        "n_positive": 9,
+        "n_negative": 15
+      },
+      "discrepancy_greedy": {
+        "mean": 0.030991881612411138,
+        "ci95": [
+          -0.032850255352790854,
+          0.09488473330618628
+        ],
+        "n": 24,
+        "n_positive": 10,
+        "n_negative": 12
+      },
+      "discrepancy_sampled": {
+        "mean": 0.02220263571644247,
+        "ci95": [
+          -0.0031883646860615816,
+          0.04777939592613393
+        ],
+        "n": 24,
+        "n_positive": 14,
+        "n_negative": 9
+      }
+    },
+    "misunderstood_minus_expected": {
+      "surprise": {
+        "mean": 1.2852799046673882,
+        "ci95": [
+          1.0095361801853617,
+          1.5564652880210021
+        ],
+        "n": 24,
+        "n_positive": 23,
+        "n_negative": 1
+      },
+      "discrepancy_greedy": {
+        "mean": -0.01871823065708515,
+        "ci95": [
+          -0.0660958186693481,
+          0.030709023375432062
+        ],
+        "n": 24,
+        "n_positive": 7,
+        "n_negative": 14
+      },
+      "discrepancy_sampled": {
+        "mean": -0.004309403823086713,
+        "ci95": [
+          -0.032995041487342607,
+          0.025771241381066578
+        ],
+        "n": 24,
+        "n_positive": 9,
+        "n_negative": 13
+      }
+    },
+    "topic_change_minus_expected": {
+      "surprise": {
+        "mean": 1.4381801926478364,
+        "ci95": [
+          1.2675620253569446,
+          1.612477353333996
+        ],
+        "n": 24,
+        "n_positive": 24,
+        "n_negative": 0
+      },
+      "discrepancy_greedy": {
+        "mean": -0.04971011226949629,
+        "ci95": [
+          -0.13765543876705402,
+          0.03571910738159268
+        ],
+        "n": 24,
+        "n_positive": 12,
+        "n_negative": 9
+      },
+      "discrepancy_sampled": {
+        "mean": -0.026512039539529183,
+        "ci95": [
+          -0.07086249681366324,
+          0.01697093684190967
+        ],
+        "n": 24,
+        "n_positive": 11,
+        "n_negative": 12
+      }
+    },
+    "wrong_assumption_minus_expected": {
+      "surprise": {
+        "mean": 1.2120133876115413,
+        "ci95": [
+          0.9178412579260541,
+          1.5137067532290636
+        ],
+        "n": 24,
+        "n_positive": 23,
+        "n_negative": 1
+      },
+      "discrepancy_greedy": {
+        "mean": 0.09838502761826898,
+        "ci95": [
+          0.02651398702751508,
+          0.16960136333083567
+        ],
+        "n": 24,
+        "n_positive": 15,
+        "n_negative": 6
+      },
+      "discrepancy_sampled": {
+        "mean": 0.038773475691262826,
+        "ci95": [
+          0.005188195790059043,
+          0.07402851699205601
+        ],
+        "n": 24,
+        "n_positive": 14,
+        "n_negative": 9
+      }
+    }
+  },
+  "greedy_guesses": {
+    "opened_pct": 91.66666666666666,
+    "stopped_after_close_pct": 91.66666666666666
+  }
+}
