@@ -27,3 +27,6 @@ docs/chatgpt_planning_thread.txt
 
 # OS
 .DS_Store
+
+# generated Hugging Face release folders (release/build.py)
+release/build/

@@ -2,6 +2,11 @@
 
 Teaching a conversational LLM to anticipate the user's next message with two learned tokens.
 
+**Released models** (only the two trained token rows plus a loader; the base model comes from Meta):
+[rdji20/Llama-3.2-1B-Expectation](https://huggingface.co/rdji20/Llama-3.2-1B-Expectation) and
+[rdji20/Llama-3-8B-Expectation](https://huggingface.co/rdji20/Llama-3-8B-Expectation). They are built by
+`release/build.py`; results and limits are in `docs/meaning_evaluation.md`.
+
 After every answer, the assistant also writes its prediction of what the user will say next,
 wrapped in two new tokens that are hidden from the user:
 
