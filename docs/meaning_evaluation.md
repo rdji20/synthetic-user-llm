@@ -7,8 +7,8 @@ have** in three further ways, with no new generation and no training:
 | Method | What it judges | Status |
 |---|---|---|
 | BERTScore | similarity of meaning between prediction and real message, from a separate language model's word representations | **done** |
-| Language-model judge | whether the prediction anticipates the user's intention (0–3 scale below) | not run yet |
-| Human ratings | the same 0–3 scale, on 50 examples, with the methods hidden; also checks the language-model judge | sheet ready, not rated yet |
+| Language-model judge | whether the prediction anticipates the user's intention (0–3 scale below) | **done** (Claude Opus 5.5, blind, 2026-12-10) |
+| Human ratings | the same 0–3 scale, on 50 examples, with the methods hidden; also checks the language-model judge | **done** (one rater, 2026-12-10) |
 
 This follows the evaluation types used in Minnow (Wang, Jiang, Linzen & Lake, 2025): BERTScore, a language
 model as judge, and a smaller human evaluation. The sample sizes and the 0–3 scale are our own design.
@@ -91,7 +91,55 @@ prefers B, so on this example it does not fix the problem of word overlap: it al
 
 ## Language-model judge
 
-Not run yet.
+**Judge:** Claude Opus 5.5, run as four Claude Code agents (35 examples each) rather than through the API, on
+2026-12-10. Each agent saw only the rating instructions and its batch file: per example the user's previous
+message, the assistant's answer, the real next message, and the predictions of E1_1b, E1_8b, B2_8b and B4,
+prepared exactly as on the human sheet (identical texts merged, chat-format markers hidden, order shuffled,
+labelled A, B, C, ...). Method names, the human ratings and the rest of the project were not given, and the
+agents were told to open nothing else and to judge each prediction by reading, not by automatic scoring. The
+labels were mapped back to methods afterwards with `judge_key.json`. The same prompt can be sent through the API
+(`llm_judge.py run`) for a fully scripted rerun.
+
+```bash
+.venv/bin/python evaluation/llm_judge.py export --dir <folder>     # blinded batches + instructions
+# (judges rate each batch, writing ratings_N.json = {example id: {label: rating}})
+.venv/bin/python evaluation/llm_judge.py import --dir results/meaning_eval/judge_ratings
+.venv/bin/python evaluation/llm_judge.py summary
+```
+
+Outputs: `judge_ratings/` (the judges' raw answers), `judge_examples.jsonl`, `judge_summary.json`.
+
+**Results (140 examples, 452 ratings):**
+
+| Method | Mean rating (0–3) | Rated 2 or 3 |
+|---|---|---|
+| E1_1b (trained tags, 1B) | 1.40 | 37% |
+| E1_8b (trained tags, 8B) | **1.64** | **53%** |
+| B2_8b (original 8B) | 0.98 | 22% |
+| B4 (copy previous message) | 1.53 | 43% |
+
+| Comparison | Difference (bootstrap 95% interval) |
+|---|---|
+| E1_8b − B2_8b (trained vs original 8B) | **+0.66 (+0.49 to +0.83)** |
+| E1_8b − E1_1b | **+0.24 (+0.11 to +0.37)** |
+| E1_8b − B4 | +0.11 (−0.03 to +0.24) |
+| E1_1b − B4 | −0.13 (−0.26 to 0.00) |
+
+Per category (mean rating, 20 examples each): the trained 8B is rated above copying in follow_up (1.10 vs 1.00),
+new_topic (0.85 vs 0.60), short_reply (2.05 vs 1.25) and code (1.40 vs 1.30), equal in correction (1.55), below
+in exact_repeat (2.75 vs 3.00) and rephrase (1.75 vs 2.00).
+
+**Agreement with the human ratings** (the 50 examples both rated, 200 method ratings): same score 50% of the
+time, within one point 88%, rank agreement 0.60; the judge's average is the same as the human's (−0.02). Every
+prediction identical to the real message (26) was rated 3. The one systematic difference is the 8B against
+copying: on these 50 examples the human preferred the copy in 16 and the 8B in 6; the judge agreed in 5 and 5
+of those, and called most of the rest (10 of the 16) a tie. On the same 50 examples the judge's means are
+E1_8b 1.72, B4 1.62 (human: 1.52, 1.76).
+
+**Reading (judge):**
+1. **Training the two tokens clearly helps** (8B: +0.66 over the original model), as with every other measure.
+2. **The 8B anticipates intention better than the 1B** (+0.24, clearly above zero), which the human ratings did not show.
+3. **The trained 8B and copying the previous message are about equal**; the judge puts the 8B slightly ahead, the human puts copying ahead, and neither difference is clearly different from zero. The 8B is ahead where users move on (short replies, follow-ups, new topics) and behind where they repeat or rephrase themselves.
 
 ## Human ratings
 
@@ -105,7 +153,53 @@ predictions of E1_1b, E1_8b, B2_8b and B4 in random order with their sources hid
 .venv/bin/python evaluation/meaning_eval.py ratings --ratings ~/Downloads/ratings.json
 ```
 
-Not rated yet.
+**Rated by one person (the author), 2026-12-10, all 171 texts.** Ratings: `results/meaning_eval/ratings_roberto.json`;
+summary: `human_summary.json`. The rating key was checked to be identical before and after the chat-format markers
+were hidden, so every score is attached to the right prediction.
+
+| Method | Mean rating (0–3) | Rated 2 or 3 | 0 / 1 / 2 / 3 |
+|---|---|---|---|
+| E1_1b (trained tags, 1B) | 1.58 | 48% | 9 / 17 / 10 / 14 |
+| E1_8b (trained tags, 8B) | 1.52 | 42% | 10 / 19 / 6 / 15 |
+| B2_8b (original 8B) | 1.04 | 26% | 17 / 20 / 7 / 6 |
+| B4 (copy previous message) | **1.76** | **58%** | 9 / 12 / 11 / 18 |
+
+**Paired differences** (same 50 examples, bootstrap 95% intervals; examples better / worse / equal):
+
+| Comparison | Difference | Better / worse / equal |
+|---|---|---|
+| E1_8b − B2_8b (trained vs original 8B) | **+0.48 (+0.16 to +0.80)** | 18 / 9 / 23 |
+| E1_8b − E1_1b | −0.06 (−0.30 to +0.16) | 9 / 9 / 32 |
+| E1_8b − B4 | −0.24 (−0.56 to +0.10) | 6 / 16 / 28 |
+| E1_1b − B4 | −0.18 (−0.42 to +0.08) | 5 / 13 / 32 |
+
+On the 39 examples where the 8B's guess is not a copy of the previous message: 8B 1.21, copy 1.51.
+
+**Per category** (mean rating; few examples each, 4–11): the trained 8B rates above copying in follow_up (1.75 vs
+1.25), new_topic (1.00 vs 0.80) and short_reply (1.29 vs 0.57); copying rates higher in code, correction,
+exact_repeat and rephrase.
+
+**Rater consistency:** all 11 predictions identical to the real message were rated 3. Ratings agree moderately
+with the automatic scores (rank agreement 0.60 with BERTScore, 0.67 with word overlap). The largest
+disagreements are code examples where the prediction and the real message both submit code for checking: rated
+3 for the same intention although the words differ.
+
+**Reading (human ratings):**
+1. **Training the two tokens clearly helps:** the trained 8B anticipates the user's intention better than the original 8B (+0.48; better in 18 examples, worse in 9).
+2. **Copying the previous message is still rated highest**; neither trained model beats it, though the differences are not clearly different from zero on 50 examples.
+3. **The 8B is not rated better than the 1B** on intention, although its word overlap and meaning score are slightly higher.
+4. The ranking matches BERTScore and word overlap: copy > trained tags > original model.
+
+Limits of the human ratings: one rater, who knows the project; 50 examples; blinding imperfect (see Limits).
+
+## Conclusions
+
+All four measures (word overlap, BERTScore, the judge and the human ratings) agree on two points and differ on one:
+
+1. **The two trained tokens give the model a real ability to anticipate the next user message.** Compared with the same model writing as the user without training, the guesses are better on every measure, clearly (8B: +0.23 BERTScore, +0.66 judge, +0.48 human).
+2. **The anticipation is modest.** About half of the trained 8B's guesses are rated as at least partly anticipating the user's intention (judge 53%, human 42%).
+3. **Against simply repeating the user's previous message, the result is a draw.** Word overlap, BERTScore and the human rater put copying slightly ahead; the judge puts the 8B slightly ahead; no difference is clearly different from zero. The trained models are better where the user moves on (short replies, follow-ups, new topics) and worse where the user repeats or rephrases.
+4. Whether the 8B anticipates intention better than the 1B is unclear: the judge says yes, the human ratings say no.
 
 ## Limits
 
@@ -113,3 +207,6 @@ Not rated yet.
 - Blinding is imperfect: the copy baseline is recognizable (it repeats the previous message, which the sheet shows), and the original model often writes an assistant-style answer instead of a user message. Its chat-format markers (e.g. "assistant<|end_header_id|>", in 28 of its predictions) are removed from the sheet so they do not give it away; the words are shown unchanged.
 - BERTScore's rescaling baseline and model are the library defaults; other choices could shift the numbers, not obviously the ranking.
 - Greedy predictions only (no sampled ones).
+- The judge is one model (Claude Opus 5.5) run as Claude Code agents; it was told not to look beyond its batch
+  file, which cannot be strictly enforced. A rerun through the API (`llm_judge.py run`) would make it fully scripted.
+- The human ratings come from one rater who designed the project.
